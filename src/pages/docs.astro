@@ -43,7 +43,7 @@ const chapters = [
       <h3>Open the dashboard</h3>
       <p>The dashboard and detached tasks require <a href="https://github.com/herdrdev/herdr-core#install">Herdr Core</a> (<code>hc</code>) to keep their terminals running. Ordinary foreground tasks work without Core.</p>
       <p>Run <code>hcr</code> in an interactive terminal. If Core is missing, HCR offers to install and start it. If Core is installed but stopped, HCR offers to start it. Type <code>y</code> or <code>yes</code> to accept. Pressing <kbd>Enter</kbd> alone declines.</p>
-      <p>HCR uses <code>curl</code> to download the official installer, verifies its checksum and installs Core 0.1.23 in <code>~/.local/bin</code>.</p>
+      <p>HCR uses <code>curl</code> to download the official installer, verifies its checksum and installs Core in <code>~/.local/bin</code>.</p>
       <p>In CI or when you redirect standard input or standard error, HCR skips the prompts. Make sure Core is running before you start a detached task. See the <a href="https://github.com/herdrdev/herdr-core#install">Herdr Core installation guide</a>.</p>
       <p>Only run Taskfiles you trust. Anyone with access to the Core socket can run commands as its owner.</p>
 
