@@ -35,18 +35,17 @@ const chapters = [
 
       <h2 id="installation">Installation</h2>
       <p>HCR runs on Linux and macOS. The Task engine is built in, so you don’t need a separate <code>task</code> binary. Choose the nightly build if you don’t have Go installed.</p>
-      <h3>1. Set up persistent terminals</h3>
-      <p>Herdr Core (<code>hc</code>) owns the terminals for detached runs and the dashboard. Skip this step if you only run ordinary foreground tasks.</p>
-      <p>Run the official installer, then start Core. You can <a href="https://releases.herdr.dev/core/install.sh">inspect the script</a> before running it.</p>
-      <Code lang="bash" code={`curl -fsSL https://releases.herdr.dev/core/install.sh | sh
-export PATH="$HOME/.local/bin:$PATH"
-hc server start`} />
-      <p>HCR has been tested with Core 0.1.23. Only run Taskfiles you trust. Anyone with access to the Core socket can run commands as its owner.</p>
-      <h3>2. Install HCR</h3>
       <p>Choose <strong>Nightly</strong> to install a verified binary for your platform, or <strong>Go install</strong> to build from source.</p>
       <InstallCommands manual={false} />
       <p>Open a new terminal and run <code>hcr --version</code> to check the installation.</p>
       <p>To update, wait for managed runs to finish. Rerun the nightly installer or pull the latest source and run <code>go install ./app/hcr</code>.</p>
+
+      <h3>Open the dashboard</h3>
+      <p>The dashboard and detached tasks require <a href="https://github.com/herdrdev/herdr-core#install">Herdr Core</a> (<code>hc</code>) to keep their terminals running. Ordinary foreground tasks work without Core.</p>
+      <p>Run <code>hcr</code> in an interactive terminal. If Core is missing, HCR offers to install and start it. If Core is installed but stopped, HCR offers to start it. Type <code>y</code> or <code>yes</code> to accept. Pressing <kbd>Enter</kbd> alone declines.</p>
+      <p>HCR uses <code>curl</code> to download the official installer, verifies its checksum and installs Core 0.1.23 in <code>~/.local/bin</code>.</p>
+      <p>In CI or when you redirect standard input or standard error, HCR skips the prompts. Make sure Core is running before you start a detached task. See the <a href="https://github.com/herdrdev/herdr-core#install">Herdr Core installation guide</a>.</p>
+      <p>Only run Taskfiles you trust. Anyone with access to the Core socket can run commands as its owner.</p>
 
       <Walkthrough />
 
@@ -56,7 +55,7 @@ hc server start`} />
         <div class="bar"><span>Taskfile.yml</span><CopyButton /></div>
         <Code lang="yaml" code={sample.trimEnd()} />
       </div>
-      <p>With Core running, Python 3.7 or later and curl installed, run these commands from the directory containing the file. Make sure port <code>8765</code> is free.</p>
+      <p>You’ll need Python 3.7 or later, curl and a free port <code>8765</code>. Run these commands one at a time from the directory containing the file. If HCR prompts you to install or start Core, type <code>y</code>.</p>
       <Code lang="bash" code={`hcr check --detach
 hcr`} />
       <p>When <code>check</code> finishes, select it and press <kbd>Enter</kbd> to see <samp>Hello from HCR</samp>. Press <kbd>q</kbd> to quit the dashboard, then run <code>hcr kill serve</code> to stop the server.</p>
