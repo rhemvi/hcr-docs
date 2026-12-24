@@ -1,0 +1,24 @@
+version: '3'
+
+tasks:
+  build:
+    desc: Write the home page
+    cmds:
+      - mkdir -p public
+      - echo 'Hello from HCR' > public/index.html
+
+  serve:
+    desc: Serve the page on localhost
+    deps: [build]
+    cmds:
+      - python3 -m http.server 8765 --bind 127.0.0.1 --directory public
+    ready:
+      http: http://127.0.0.1:8765/
+      interval: 500ms
+      timeout: 10s
+
+  check:
+    desc: Read the page once the server responds
+    deps: [serve]
+    cmds:
+      - curl -fsS http://127.0.0.1:8765/

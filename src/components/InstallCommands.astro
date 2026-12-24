@@ -1,0 +1,46 @@
+---
+import CopyButton from './CopyButton.astro';
+
+const targets = ['Linux x64', 'Linux ARM64', 'macOS Apple silicon', 'macOS Intel'];
+const commands = targets.map((target) => {
+  const linux = target.startsWith('Linux');
+  const arch = target.endsWith('ARM64') || target.endsWith('silicon') ? 'arm64' : 'amd64';
+  const archive = `hcr_${linux ? 'linux' : 'darwin'}_${arch}.tar.gz`;
+  return `(
+  set -e
+  tmp=$(mktemp -d)
+  cd "$tmp"
+  url=https://github.com/rhemvi/hcr/releases/download/nightly
+  file=${archive}
+  curl -fLO "$url/$file"
+  curl -fLO "$url/checksums.txt"
+  grep -F "$file" checksums.txt | ${linux ? 'sha256sum' : 'shasum -a 256'} -c -
+  tar -xzf "$file" hcr
+  mkdir -p "$HOME/.local/bin"
+  install -m 755 hcr "$HOME/.local/bin/hcr"
+)
+`;
+});
+---
+  <div class="example" id="install-commands">
+    <div class="bar">
+      <select aria-label="Installation platform">
+        {targets.map(target => <option>{target}</option>)}
+      </select>
+      <CopyButton id="copy" />
+    </div>
+    {commands.map((command, i) => <pre hidden={i !== 0}><code>{command}</code></pre>)}
+  </div>
+
+<script>
+  const platform = document.querySelector('#install-commands select') as HTMLSelectElement;
+  const commands = document.querySelectorAll('#install-commands pre');
+  platform.addEventListener('change', () => {
+    commands.forEach((command, i) => command.toggleAttribute('hidden', i !== platform.selectedIndex));
+  });
+</script>
+
+<style>
+  select { border: none; background: #141d27; color: var(--bright); padding-block: 6px; }
+  pre { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>

@@ -23,11 +23,12 @@ a:hover, button:hover { color: var(--mint); }
 :focus-visible { outline: 2px solid #78cfef; outline-offset: 4px; }
 .wrap { width: min(1120px, 88%); margin-inline: auto; }
 header { border-bottom: 1px solid #1b242d; }
-nav, footer, .brand, .github, .actions, .button, .eyebrow, .text-link, .bar {
+header nav, footer, .brand, .github, .actions, .button, .eyebrow, .text-link, .bar {
   display: flex;
   align-items: center;
 }
-nav, footer { gap: 34px; min-height: 79px; color: #b7c1ce; font-size: 14px; font-weight: 500; }
+header nav, footer { gap: 34px; min-height: 79px; color: #b7c1ce; font-size: 14px; font-weight: 500; }
+header [aria-current] { color: var(--mint); }
 .brand { margin-right: auto; color: var(--bright); font: 800 24px var(--mono); letter-spacing: -.05em; gap: 9px; }
 .github, .button { border: 1px solid #34404c; color: var(--bright); border-radius: 8px; background: #101720; }
 .github { gap: 9px; padding: 9px 14px; }
@@ -69,7 +70,7 @@ footer .brand { font-size: 19px; }
   .sessions { right: -12%; }
 }
 @media (max-width: 730px) {
-  nav, footer { min-height: 66px; font-size: 13px; gap: 18px; }
+  header nav, footer { min-height: 66px; font-size: 13px; gap: clamp(8px, 3vw, 18px); }
   .brand { font-size: 20px; gap: 6px; }
   .brand img { width: 28px; height: 28px; }
   .github { padding: 6px; background: none; border: 0; }
@@ -84,6 +85,11 @@ footer .brand { font-size: 19px; }
   .split { grid-template-columns: minmax(0, 1fr); gap: 30px; padding: 55px 0; }
   pre { font-size: 12px; padding: 18px; }
   footer { gap: 14px; min-height: 86px; }
+}
+@media (max-width: 380px) {
+  header .github { padding: 2px; }
+  header .brand { font-size: 17px; }
+  header nav { font-size: 12px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   :root { scroll-behavior: smooth; }

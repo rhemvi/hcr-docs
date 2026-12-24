@@ -1,12 +1,9 @@
 ---
-import '@fontsource-variable/inter/index.css';
-import '@fontsource-variable/jetbrains-mono/index.css';
+import Page from '../layouts/Page.astro';
 import { Code } from 'astro:components';
 import Dashboard from '../components/Dashboard.astro';
 import Install from '../components/Install.astro';
-import '../styles/site.css';
 
-const repo = 'https://github.com/rhemvi/hcr';
 const base = import.meta.env.BASE_URL;
 const example = `version: '3'
 
@@ -23,34 +20,10 @@ tasks:
     cmds: [go run ./cmd/migrate]`;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Run Taskfiles across projects in one terminal dashboard. Keep services running, follow logs and attach to live terminals with HCR." />
-    <meta name="theme-color" content="#090e14" />
-    <link rel="icon" href={`${base}mark.svg`} type="image/svg+xml" />
-    <link rel="canonical" href={new URL(base, Astro.site)} />
-    <title>HCR — One terminal dashboard for your Taskfiles</title>
-  </head>
-  <body>
-    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
-      <symbol id="external" viewBox="0 0 20 20"><path d="M5 15 15 5M5 5h10v10" fill="none" stroke="currentColor" stroke-width="1.7" /></symbol>
-    </svg>
-    <header id="top">
-      <nav class="wrap" aria-label="Main">
-        <a class="brand" href="#top"><img src={`${base}mark.svg`} alt="" width="34" height="34" />HCR</a>
-        <a href="#demo">Demo</a>
-        <a href="#taskfile">Taskfile</a>
-        <a href="#install">Install</a>
-        <a class="github" href={repo} aria-label="HCR on GitHub">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.04 1.77 2.71 1.26 3.37.96.1-.75.4-1.27.74-1.56-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.46-2.31 1.2-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.79 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.19c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z" /></svg>
-          <span>GitHub</span><svg class="arrow" aria-hidden="true"><use href="#external" /></svg>
-        </a>
-      </nav>
-    </header>
-    <main class="wrap">
+<Page
+  title="HCR — One terminal dashboard for your Taskfiles"
+  description="Run Taskfiles across projects in one terminal dashboard. Keep services running, follow logs and attach to live terminals with HCR."
+>
       <section class="hero" aria-labelledby="title">
         <div>
           <p class="eyebrow"><span class="dot"></span> Terminal task runner</p>
@@ -58,7 +31,7 @@ tasks:
           <p class="lead">Run Taskfiles across repositories from one terminal. Close it, switch projects, and come back to your running services.</p>
           <div class="actions">
             <a class="button primary" href="#install">Get started <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-6-6 6 6 6-6" stroke="currentColor" stroke-width="1.8" fill="none" /></svg></a>
-            <a class="button" href={`${repo}#readme`}>Read the docs <svg class="arrow" aria-hidden="true"><use href="#external" /></svg></a>
+            <a class="button" href={`${base}docs/`}>Read the docs <svg class="arrow" aria-hidden="true"><use href="#external" /></svg></a>
           </div>
         </div>
         <img class="sessions" src={`${base}sessions.svg`} alt="" width="760" height="540" />
@@ -70,7 +43,7 @@ tasks:
           <h2>Keep your Taskfile.<br />Add readiness.</h2>
           <p>HCR includes the <a href="https://taskfile.dev/">Task</a> engine. Most Taskfiles work unchanged, including dependencies, variables and build caching.</p>
           <p>For long-running services, add <code>ready</code>. Run <code>hcr migrate --detach</code> and the migration starts as soon as PostgreSQL accepts connections. The database stays up.</p>
-          <a class="text-link" href={`${repo}#start-a-service-before-its-dependents`}>Explore readiness checks <svg class="arrow" aria-hidden="true"><use href="#external" /></svg></a>
+          <a class="text-link" href={`${base}docs/#service-readiness`}>Explore readiness checks <svg class="arrow" aria-hidden="true"><use href="#external" /></svg></a>
         </div>
         <div class="example">
           <div class="bar"><span>Taskfile.yml</span><span>YAML</span></div>
@@ -78,12 +51,4 @@ tasks:
         </div>
       </section>
       <Install />
-    </main>
-    <footer class="wrap">
-      <a class="brand" href="#top"><img src={`${base}mark.svg`} alt="" width="26" height="26" />HCR</a>
-      <a href={`${repo}/blob/master/LICENSE`}>MIT License</a>
-      <a href={`${repo}/releases`}>Releases</a>
-      <a href={`${repo}/issues`}>Issues</a>
-    </footer>
-  </body>
-</html>
+</Page>
