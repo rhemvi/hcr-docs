@@ -1,46 +1,107 @@
 ---
+import { Code } from 'astro:components';
 import CopyButton from './CopyButton.astro';
 
-const targets = ['Linux x64', 'Linux ARM64', 'macOS Apple silicon', 'macOS Intel'];
-const commands = targets.map((target) => {
-  const linux = target.startsWith('Linux');
-  const arch = target.endsWith('ARM64') || target.endsWith('silicon') ? 'arm64' : 'amd64';
-  const archive = `hcr_${linux ? 'linux' : 'darwin'}_${arch}.tar.gz`;
-  return `(
-  set -e
-  tmp=$(mktemp -d)
-  cd "$tmp"
-  url=https://github.com/rhemvi/hcr/releases/download/nightly
-  file=${archive}
-  curl -fLO "$url/$file"
-  curl -fLO "$url/checksums.txt"
-  grep -F "$file" checksums.txt | ${linux ? 'sha256sum' : 'shasum -a 256'} -c -
-  tar -xzf "$file" hcr
-  mkdir -p "$HOME/.local/bin"
-  install -m 755 hcr "$HOME/.local/bin/hcr"
-)
-`;
-});
+interface Props {
+  manual?: boolean;
+}
+
+const { manual = true } = Astro.props;
+const installer = new URL(`${import.meta.env.BASE_URL}install.sh`, Astro.site);
+const automatic = `curl -fsSL ${installer} | sh`;
+const targets = [
+  { name: 'Linux x64', archive: 'hcr_linux_amd64.tar.gz' },
+  { name: 'Linux ARM64', archive: 'hcr_linux_arm64.tar.gz' },
+  { name: 'macOS Apple silicon', archive: 'hcr_darwin_arm64.tar.gz' },
+  { name: 'macOS Intel', archive: 'hcr_darwin_amd64.tar.gz' },
+];
+
+function nightly(archive: string) {
+  const verify = archive.startsWith('hcr_linux') ? 'sha256sum -c -' : 'shasum -a 256 -c -';
+  return `# Download the nightly build
+url=https://github.com/rhemvi/hcr/releases/download/nightly
+file=${archive}
+curl -fLO "$url/$file"
+curl -fLO "$url/checksums.txt"
+
+# Verify and install
+grep -F "$file" checksums.txt | ${verify} &&
+  mkdir -p ~/.local/bin &&
+  tar -xzf "$file" -C ~/.local/bin hcr`;
+}
+
+const fromSource = `git clone https://github.com/rhemvi/hcr.git
+cd hcr
+go install ./app/hcr`;
 ---
-  <div class="example" id="install-commands">
-    <div class="bar">
-      <select aria-label="Installation platform">
-        {targets.map(target => <option>{target}</option>)}
-      </select>
-      <CopyButton id="copy" />
+
+<div class="example" id="install-commands">
+  <div class="bar">
+    <div role="group" aria-label="Installation method">
+      <button aria-pressed="true">Nightly</button>
+      <button aria-pressed="false">Go install</button>
     </div>
-    {commands.map((command, i) => <pre hidden={i !== 0}><code>{command}</code></pre>)}
+    <CopyButton id="copy" />
   </div>
+  {manual && (
+    <div class="options">
+      <select aria-label="Installation platform">
+        <option>Automatic (Linux &amp; macOS)</option>
+        <optgroup label="Manual installation">
+          {targets.map(target => <option>{target.name}</option>)}
+        </optgroup>
+      </select>
+    </div>
+  )}
+  <div class="options" id="go-requirements" hidden>Requires Git and Go 1.26.8 or newer</div>
+  <Code lang="bash" code={automatic} />
+  {manual && targets.map(({ archive }) => <Code lang="bash" code={nightly(archive)} hidden />)}
+  <Code lang="bash" code={fromSource} hidden />
+  <div class="destination">
+    <span>Add <code>~/.local/bin</code> to your <code>PATH</code>. <a href={installer.pathname}>View installer</a></span>
+    <span hidden>Go installs to <code>~/go/bin</code> by default. Add it to your <code>PATH</code>.</span>
+  </div>
+</div>
 
 <script>
-  const platform = document.querySelector('#install-commands select') as HTMLSelectElement;
-  const commands = document.querySelectorAll('#install-commands pre');
-  platform.addEventListener('change', () => {
-    commands.forEach((command, i) => command.toggleAttribute('hidden', i !== platform.selectedIndex));
-  });
+  const installer = document.querySelector('#install-commands')!;
+  const methods = installer.querySelectorAll('button[aria-pressed]');
+  const platform = installer.querySelector('select');
+  const commands = installer.querySelectorAll('pre');
+  const requirements = installer.querySelector('#go-requirements')!;
+  const source = installer.querySelector('.destination a')!;
+  const destinations = installer.querySelectorAll('.destination span');
+
+  function selectMethod(method: number) {
+    const go = method === 1;
+    methods.forEach((button, i) => button.setAttribute('aria-pressed', String(i === method)));
+    platform?.parentElement?.toggleAttribute('hidden', go);
+    requirements.toggleAttribute('hidden', !go);
+    const target = platform?.selectedIndex ?? 0;
+    source.toggleAttribute('hidden', target !== 0);
+    destinations.forEach((text, i) => text.toggleAttribute('hidden', i !== method));
+    const selected = go ? commands.length - 1 : target;
+    commands.forEach((command, i) => command.toggleAttribute('hidden', i !== selected));
+    installer.querySelector('#copy')!.textContent = 'Copy';
+  }
+  methods.forEach((button, i) => button.addEventListener('click', () => selectMethod(i)));
+  platform?.addEventListener('change', () => selectMethod(0));
 </script>
 
 <style>
-  select { border: none; background: #141d27; color: var(--bright); padding-block: 6px; }
-  pre { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .bar { min-height: 54px; }
+  [role="group"] { display: flex; gap: 20px; }
+  [aria-pressed] { padding-block: 16px; border-bottom: 2px solid transparent; }
+  [aria-pressed="true"] { color: var(--mint); border-color: currentColor; }
+  .options, .destination { color: var(--text); font-size: 14px; line-height: 1.6; padding: 14px 20px; }
+  .options { padding-bottom: 0; }
+  .destination { border-top: 1px solid var(--line); }
+  .destination a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  select { border: 1px solid #34404c; border-radius: 6px; background: #141d27; color: var(--bright); padding: 6px 10px; }
+  #install-commands :global(pre) { font-size: 13px; padding: 16px 20px 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (max-width: 550px) {
+    .options, .destination, .bar { padding-inline: 14px; }
+    [role="group"] { gap: 12px; }
+    #install-commands :global(pre) { font-size: 12px; padding-inline: 14px; }
+  }
 </style>

@@ -32,7 +32,7 @@ const chapters = [
       <p>Already installed? <a href="#sample-taskfile">Run the sample project</a> or jump to the <a href="#dashboard">dashboard shortcuts</a>.</p>
 
       <h2 id="installation">Installation</h2>
-      <p>HCR runs on Linux and macOS. The Task engine is built in. You don’t need Go or a separate <code>task</code> binary.</p>
+      <p>HCR runs on Linux and macOS. The Task engine is built in, so you don’t need a separate <code>task</code> binary. Choose the nightly build if you don’t have Go installed.</p>
       <h3>1. Set up persistent terminals</h3>
       <p>Herdr Core (<code>hc</code>) owns the terminals for detached runs and the dashboard. Skip this step if you only run ordinary foreground tasks.</p>
       <p>Run the official installer, then start Core. You can <a href="https://releases.herdr.dev/core/install.sh">inspect the script</a> before running it.</p>
@@ -41,12 +41,10 @@ export PATH="$HOME/.local/bin:$PATH"
 hc server start`} />
       <p>HCR has been tested with Core 0.1.23. Only run Taskfiles you trust. Anyone with access to the Core socket can run commands as its owner.</p>
       <h3>2. Install HCR</h3>
-      <p>Choose your platform. These commands download the nightly archive, verify its checksum and install <code>hcr</code> in <code>~/.local/bin</code>. Nightly behavior can change between builds.</p>
-      <InstallCommands />
-      <p>Make sure the install directory is on your <code>PATH</code> in each new shell. Check the installed version and commit with:</p>
-      <Code lang="bash" code={`export PATH="$HOME/.local/bin:$PATH"
-hcr --version`} />
-      <p>To update, rerun the install commands after your managed runs finish. Keep the executable in place while a run is active.</p>
+      <p>Choose <strong>Nightly</strong> to install a verified binary for your platform, or <strong>Go install</strong> to build from source.</p>
+      <InstallCommands manual={false} />
+      <p>Open a new terminal and run <code>hcr --version</code> to check the installation.</p>
+      <p>To update, wait for managed runs to finish. Rerun the nightly installer or pull the latest source and run <code>go install ./app/hcr</code>.</p>
 
       <h2 id="sample-taskfile">Sample Taskfile</h2>
       <p>Start a local web server, then fetch its home page as soon as it responds. You’ll need Python 3.7 or later, curl, a running Core server and a free port <code>8765</code>. Work in an empty directory: the build writes <code>public/index.html</code>.</p>
