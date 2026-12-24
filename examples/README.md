@@ -2,7 +2,7 @@
 
 Start a web server in one project, watch it from another, then manage both from a directory with no Taskfile. Use the same terminal throughout. Every time you press `q`, you’ll return to your shell without stopping the tasks.
 
-You’ll need HCR, Herdr Core (`hc`), Git, Python 3.7 or newer, curl and a free port `8765`. The server only listens on localhost. You don’t need Node.js or the website’s dependencies.
+You’ll need HCR, Git, Python 3.7 or newer, curl and a free port `8765`. The server only listens on localhost. You don’t need Node.js or the website’s dependencies.
 
 ### 1. Clone the examples
 
@@ -11,9 +11,11 @@ git clone https://github.com/rhemvi/hcr-docs.git
 cd hcr-docs/examples
 ```
 
-Already reading this in your checkout? Start in the `examples` directory. If Core isn’t running yet, run `hc server start`.
+Already reading this in your checkout? Start in the `examples` directory.
 
 ### 2. Start the web server
+
+Detached tasks and the dashboard require [Herdr Core](https://github.com/herdrdev/herdr-core#install). Run the commands one at a time in an interactive terminal. If Core is missing, `hcr check --detach` offers to install and start it. If Core is stopped, HCR offers to start it. Type `y` to accept.
 
 ```sh
 cd web

@@ -9,8 +9,8 @@ const docs = `${import.meta.env.BASE_URL}docs/`;
     <h2>Install HCR</h2>
     <ol>
       <li>Install the nightly build for Linux or macOS, or choose <strong>Go install</strong> to build from source.</li>
-      <li>For the dashboard and detached tasks, <a href={`${docs}#installation`}>install Herdr Core</a> and run <code>hc server start</code>.</li>
-      <li>Run <code>hcr</code> in your project. Press <code>s</code> to start a task and <code>q</code> to leave it running.</li>
+      <li>Run <code>hcr</code> in your project. The dashboard and detached tasks require <a href="https://github.com/herdrdev/herdr-core#install">Herdr Core</a>. If it’s missing, HCR offers to install and start it. Type <code>y</code> to accept.</li>
+      <li>Press <code>s</code> to start a task and <code>q</code> to leave it running.</li>
     </ol>
     <a class="text-link" href={`${docs}#run-the-examples`}>Run the examples <svg class="arrow" aria-hidden="true"><use href="#external" /></svg></a>
   </div>
