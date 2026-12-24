@@ -1,0 +1,73 @@
+---
+const targets = ['Linux x64', 'Linux ARM64', 'macOS Apple silicon', 'macOS Intel'];
+const commands = targets.map((target) => {
+  const linux = target.startsWith('Linux');
+  const arch = target.endsWith('ARM64') || target.endsWith('silicon') ? 'arm64' : 'amd64';
+  const archive = `hcr_${linux ? 'linux' : 'darwin'}_${arch}.tar.gz`;
+  return `(
+  set -e
+  tmp=$(mktemp -d)
+  cd "$tmp"
+  url=https://github.com/rhemvi/hcr/releases/download/nightly
+  file=${archive}
+  curl -fLO "$url/$file"
+  curl -fLO "$url/checksums.txt"
+  grep -F "$file" checksums.txt | ${linux ? 'sha256sum' : 'shasum -a 256'} -c -
+  tar -xzf "$file" hcr
+  mkdir -p "$HOME/.local/bin"
+  install -m 755 hcr "$HOME/.local/bin/hcr"
+)
+`;
+});
+---
+<section class="split" id="install">
+  <div>
+    <p class="eyebrow">Get started</p>
+    <h2>Install HCR</h2>
+    <ol>
+      <li>Install <a href="https://github.com/herdrdev/herdr-core#install">Herdr Core</a> and run <code>hc server start</code> for persistent terminals.</li>
+      <li>Choose your platform and run the commands to install the <a href="https://github.com/rhemvi/hcr/releases/tag/nightly">nightly build</a>. Make sure <code>~/.local/bin</code> is on your <code>PATH</code>.</li>
+      <li>Run <code>hcr</code> from a directory with a Taskfile. Select a task and press <code>s</code> to start it. Press <code>q</code> to leave it running.</li>
+    </ol>
+    <a class="text-link" href="https://github.com/rhemvi/hcr#quick-start">Try a sample Taskfile <svg class="arrow" aria-hidden="true"><use href="#external" /></svg></a>
+  </div>
+  <div class="example">
+    <div class="bar">
+      <select aria-label="Installation platform">
+        {targets.map(target => <option>{target}</option>)}
+      </select>
+      <button id="copy" aria-live="polite">Copy</button>
+    </div>
+    {commands.map((command, i) => <pre hidden={i !== 0}><code>{command}</code></pre>)}
+  </div>
+</section>
+
+<script>
+  const platform = document.querySelector('#install select') as HTMLSelectElement;
+  const commands = document.querySelectorAll('#install pre');
+  const copy = document.querySelector('#copy')!;
+  platform.addEventListener('change', () => {
+    commands.forEach((command, i) => command.toggleAttribute('hidden', i !== platform.selectedIndex));
+    copy.textContent = 'Copy';
+  });
+  copy.addEventListener('click', async () => {
+    const command = commands[platform.selectedIndex];
+    try {
+      await navigator.clipboard.writeText(command.textContent!);
+      copy.textContent = 'Copied';
+    } catch {
+      window.getSelection()?.selectAllChildren(command);
+      copy.textContent = 'Select & copy';
+    }
+  });
+</script>
+
+<style>
+  #install { border-top: 1px solid var(--line); }
+  ol { padding-left: 1.4em; }
+  li { padding-left: .4em; margin-bottom: 12px; }
+  li::marker { color: var(--mint); font-family: var(--mono); }
+  select { border: none; background: #141d27; color: var(--bright); padding-block: 6px; }
+  pre { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  button { color: var(--mint); padding-block: 8px; }
+</style>

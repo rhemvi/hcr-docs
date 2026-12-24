@@ -1,0 +1,175 @@
+---
+const projects = [
+  { name: 'storefront', tasks: [
+    { name: 'web', state: 'Ready', id: 't2', description: 'Serve the app on port 5173', log: 'task: [web] npm run dev\n\n  VITE  ready in 148 ms\n  Local: http://localhost:5173/' },
+    { name: 'install', state: 'Up to date', id: '', description: 'Install dependencies', log: 'task: Task "install" is up to date' },
+    { name: 'test', state: 'Completed', id: 't3', description: 'Run the unit tests', log: 'task: [test] npm test\n\n  Test Files  6 passed (6)\n  Tests       32 passed (32)\n\nExit code 0' },
+  ] },
+  { name: 'payments', tasks: [
+    { name: 'api', state: 'Running', id: 't5', description: '', log: 'task: [api] go run ./cmd/api\n\nConnected to database\nListening on localhost:8080\nGET /health  200 OK' },
+    { name: 'database', state: 'Running', id: 't6', description: '', log: 'task: [database] postgres\n\nLOG: listening on port 5432\nLOG: database system is ready to accept connections' },
+    { name: 'worker', state: 'Running', id: 't7', description: '', log: 'task: [worker] go run ./cmd/worker\n\nSubscribed to payments\nProcessed 12 jobs\nWaiting for jobs…' },
+  ] },
+];
+---
+
+<section id="demo" aria-label="Interactive dashboard demo">
+  <div class="bar">
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2>Interactive demo</h2>
+    <button id="reset" title="Reset demo" aria-label="Reset demo">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 6" /></svg>
+    </button>
+  </div>
+  <div class="terminal">
+    <div class="line"><span><b>HCR</b> ~/projects/storefront</span><span class="count" aria-live="polite"></span></div>
+    <div id="board">
+      <div class="scopes" role="group" aria-label="Project view">
+        {['All', 'Local', 'Global'].map(scope => <button aria-pressed={scope === 'All'}>{scope}</button>)}
+      </div>
+      {projects.map(({name, tasks}, i) => (
+        <div class="group">
+          <div class="line"><strong>{i ? 'Other projects' : 'Current project'} · {name}</strong><span class="count"></span></div>
+          <div class="cards">
+            {tasks.map(task => (
+              <button class="card" data-state={task.state} data-log={task.log} aria-label={`View ${task.name} logs`}>
+                <span class="line"><strong>{task.name}</strong><span class="status">{task.state}</span></span>
+                <span class="line path"><span>{!i && 'here · '}{name}</span><span>{task.id}</span></span>
+                {task.description}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+    <div id="logs" hidden>
+      <button id="back">← Back to tasks</button>
+      <pre></pre>
+    </div>
+    <div class="controls">
+      <span class="hint">Select a task to view logs</span>
+      <button id="toggle"><kbd>s</kbd> <span>Stop web</span></button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const demo = document.querySelector<HTMLElement>('#demo')!;
+  const groups = [...demo.querySelectorAll<HTMLElement>('.group')];
+  const scopes = [...demo.querySelectorAll('button[aria-pressed]')];
+  const cards = [...demo.querySelectorAll<HTMLButtonElement>('.card')];
+  const board = demo.querySelector<HTMLElement>('#board')!;
+  const logs = demo.querySelector<HTMLElement>('#logs')!;
+  const back = demo.querySelector<HTMLButtonElement>('#back')!;
+  const toggle = demo.querySelector<HTMLButtonElement>('#toggle')!;
+  let selected = cards[0];
+  let scope = 0;
+  const live = (card: HTMLButtonElement) => ['Running', 'Ready'].includes(card.dataset.state!);
+
+  function render() {
+    demo.querySelector('.count')!.textContent = `${cards.filter(live).length} live`;
+    scopes.forEach((button, index) => button.setAttribute('aria-pressed', String(index === scope)));
+    groups.forEach((group, index) => {
+      const tasks = cards.filter(card => group.contains(card));
+      const count = tasks.filter(live).length;
+      group.querySelector('.count')!.textContent = `${count} running`;
+      group.hidden = index === 1 ? scope === 1 : scope === 2 && !count;
+      for (const card of tasks) card.hidden = scope === 2 && !live(card);
+    });
+    if (selected.hidden || selected.closest('.group[hidden]')) selected = cards.find(card => !card.hidden && !card.closest('.group[hidden]'))!;
+    for (const card of cards) card.classList.toggle('selected', selected === card);
+    toggle.hidden = selected !== cards[0];
+    toggle.querySelector('span')!.textContent = live(cards[0]) ? 'Stop web' : 'Start web';
+    demo.querySelector('.hint')!.textContent = logs.hidden ? 'Select a task to view logs' : 'Esc to return';
+    logs.querySelector('pre')!.textContent = selected.dataset.log + (selected.dataset.state === 'Stopped' ? '\n\nStopped' : '');
+  }
+
+  function setWeb(running: boolean) {
+    const web = cards[0];
+    web.dataset.state = running ? 'Ready' : 'Stopped';
+    web.querySelector('.status')!.textContent = web.dataset.state;
+    if (!running && scope === 2) scope = 0;
+    render();
+  }
+  scopes.forEach((button, index) => button.addEventListener('click', () => {
+    scope = index;
+    render();
+  }));
+  for (const card of cards) card.addEventListener('click', () => {
+    selected = card;
+    board.hidden = true;
+    logs.hidden = false;
+    render();
+    back.focus({ preventScroll: true });
+  });
+  back.addEventListener('click', () => {
+    board.hidden = false;
+    logs.hidden = true;
+    render();
+    selected.focus({ preventScroll: true });
+  });
+  toggle.addEventListener('click', () => setWeb(!live(cards[0])));
+  demo.querySelector('#reset')!.addEventListener('click', () => {
+    selected = cards[0];
+    scope = 0;
+    board.hidden = false;
+    logs.hidden = true;
+    setWeb(true);
+  });
+  demo.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !logs.hidden) back.click();
+    if (event.key === 's' && !toggle.hidden && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) toggle.click();
+  });
+  render();
+</script>
+
+<style>
+  #demo { border: 1px solid #33404e; border-radius: 14px; background: #0c121b; overflow: hidden; box-shadow: 0 24px 80px #0004; }
+  .bar { position: relative; }
+  .lights { display: flex; gap: 8px; }
+  i { width: 11px; height: 11px; background: #fc756c; border-radius: 50%; }
+  i:nth-child(2) { background: #f5bf54; }
+  i:last-child { background: #52cd83; }
+  h2 { position: absolute; left: 50%; transform: translateX(-50%); font: inherit; margin: 0; letter-spacing: 0; }
+  #reset { display: grid; place-items: center; padding: 8px; margin-right: -8px; }
+  .terminal { padding: clamp(18px, 2.6vw, 32px); font: 14px/1.6 var(--mono); --green: #64dfa6; --blue: #79d4ff; }
+  .line, .controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  b { color: var(--blue); margin-right: 10px; }
+  .count, .status { color: var(--green); }
+  .count::before, .card strong::before { content: ''; display: inline-block; border-radius: 50%; width: .56em; height: .56em; background: var(--green); border: 1px solid var(--green); margin-right: .65em; }
+  .scopes, .controls, .path { color: var(--text); }
+  .scopes { display: flex; gap: 20px; margin: 6px 0 20px; }
+  [aria-pressed=true], #back { color: var(--blue); }
+  [aria-pressed=true]::before { content: '['; }
+  [aria-pressed=true]::after { content: ']'; }
+  .group + .group { margin-top: 20px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 9px; }
+  .card { border-radius: 6px; border: 1px solid #388168; padding: 12px 15px; min-height: 100px; text-align: left; display: flex; flex-direction: column; font-size: .94em; }
+  .card[hidden] { display: none; }
+  .card .line { width: 100%; }
+  .card .line:first-child { font-size: 1.07em; }
+  .card strong::before { background: transparent; }
+  .card[data-state=Running] strong::before, .card[data-state=Ready] strong::before { background: var(--green); }
+  .card.selected, .card:hover { border-color: var(--green); background: #102125; box-shadow: inset 0 0 0 1px var(--green); color: var(--bright); }
+  .selected strong { color: var(--blue); }
+  .card[data-state=Stopped] { --green: var(--text); border-color: var(--text); }
+  .controls { margin-top: 24px; font-size: 13px; }
+  kbd { font: inherit; color: var(--bright); border: 1px solid #374454; border-radius: 4px; padding: 1px 6px; }
+  #logs { padding-top: 18px; min-height: 342px; }
+  #logs pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 0; }
+  @media (max-width: 990px) {
+    .terminal { font-size: 12px; }
+    .cards { gap: 8px; }
+    .card { padding: 10px; min-height: 84px; }
+  }
+  @media (max-width: 760px) {
+    .cards { grid-template-columns: 1fr; }
+    .card { min-height: 0; }
+    .terminal { font-size: clamp(10px, 3.1vw, 13px); padding: 14px; }
+    .bar { font-size: 11px; }
+    .lights { gap: 5px; }
+    i { width: 8px; height: 8px; }
+    b { margin-right: 0; }
+    .controls { font-size: 11px; flex-wrap: wrap; }
+  }
+</style>

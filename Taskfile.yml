@@ -1,0 +1,21 @@
+version: '3'
+
+tasks:
+  website:install:
+    desc: Install website dependencies
+    sources: [package.json, package-lock.json]
+    generates: [node_modules/.bin/astro]
+    cmds:
+      - npm ci
+
+  website:dev:
+    desc: Serve the website locally at http://localhost:4321/hcr-docs/
+    deps: [website:install]
+    cmds:
+      - npm run dev -- --ignore-lock
+
+  website:build:
+    desc: Build the static GitHub Pages site
+    deps: [website:install]
+    cmds:
+      - npm run build
