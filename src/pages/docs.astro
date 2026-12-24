@@ -3,12 +3,14 @@ import { Code } from 'astro:components';
 import Page from '../layouts/Page.astro';
 import InstallCommands from '../components/InstallCommands.astro';
 import CopyButton from '../components/CopyButton.astro';
-import sample from '../examples/Taskfile.yml?raw';
+import { Content as Walkthrough, getHeadings as exampleHeadings } from '../../examples/README.md';
+import sample from '../../examples/web/Taskfile.yml?raw';
 import { Content, getHeadings } from '../guide.md';
 import '../styles/docs.css';
 
 const chapters = [
   { slug: 'installation', text: 'Installation' },
+  ...exampleHeadings().filter(heading => heading.depth === 2),
   { slug: 'sample-taskfile', text: 'Sample Taskfile' },
   ...getHeadings().filter(heading => heading.depth === 2),
 ];
@@ -29,7 +31,7 @@ const chapters = [
     <article>
       <h1>HCR documentation</h1>
       <p class="intro">Run a Taskfile in your shell or let HCR keep it running after you leave. Open the dashboard from any directory to see what’s active across your projects.</p>
-      <p>Already installed? <a href="#sample-taskfile">Run the sample project</a> or jump to the <a href="#dashboard">dashboard shortcuts</a>.</p>
+      <p>Already installed? <a href="#run-the-examples">Clone the examples and follow along</a> or jump to the <a href="#dashboard">dashboard shortcuts</a>.</p>
 
       <h2 id="installation">Installation</h2>
       <p>HCR runs on Linux and macOS. The Task engine is built in, so you don’t need a separate <code>task</code> binary. Choose the nightly build if you don’t have Go installed.</p>
@@ -46,26 +48,18 @@ hc server start`} />
       <p>Open a new terminal and run <code>hcr --version</code> to check the installation.</p>
       <p>To update, wait for managed runs to finish. Rerun the nightly installer or pull the latest source and run <code>go install ./app/hcr</code>.</p>
 
+      <Walkthrough />
+
       <h2 id="sample-taskfile">Sample Taskfile</h2>
-      <p>Start a local web server, then fetch its home page as soon as it responds. You’ll need Python 3.7 or later, curl, a running Core server and a free port <code>8765</code>. Work in an empty directory: the build writes <code>public/index.html</code>.</p>
-      <Code lang="bash" code={`mkdir hcr-demo
-cd hcr-demo`} />
-      <p>Save this as <code>Taskfile.yml</code> in that directory, or <a download="Taskfile.yml" href={`data:text/plain;charset=utf-8,${encodeURIComponent(sample)}`}>download the Taskfile</a>.</p>
+      <p>Prefer to try just the server without cloning? This is <code>examples/web/Taskfile.yml</code> from the <a href="#run-the-examples">walkthrough</a>. Save it in an empty directory as <code>Taskfile.yml</code> or <a download="Taskfile.yml" href={`data:text/plain;charset=utf-8,${encodeURIComponent(sample)}`}>download the Taskfile</a>.</p>
       <div class="example">
         <div class="bar"><span>Taskfile.yml</span><CopyButton /></div>
         <Code lang="yaml" code={sample.trimEnd()} />
       </div>
-      <h3>Start the check, then open the dashboard</h3>
+      <p>With Core running, Python 3.7 or later and curl installed, run these commands from the directory containing the file. Make sure port <code>8765</code> is free.</p>
       <Code lang="bash" code={`hcr check --detach
 hcr`} />
-      <p><code>build</code> writes the page. <code>serve</code> starts the server and waits for HTTP 200. Only then does <code>check</code> fetch the page. Select <code>check</code> and press <kbd>Enter</kbd> to see <samp>Hello from HCR</samp>. The build and check finish, but <code>serve</code> stays <strong>Ready</strong>.</p>
-      <h3>Leave and come back</h3>
-      <p>Press <kbd>q</kbd> to leave the dashboard. From another directory, list active tasks and check that the server still responds:</p>
-      <Code lang="bash" code={`cd ..
-hcr ls
-curl -fsS http://127.0.0.1:8765/`} />
-      <p>Only <code>serve</code> from this project is still active. Run <code>hcr -d hcr-demo</code> to see the finished tasks again. When you’re done, quit the dashboard and stop the server from the parent directory:</p>
-      <Code lang="bash" code="hcr -d hcr-demo kill serve" />
+      <p>When <code>check</code> finishes, select it and press <kbd>Enter</kbd> to see <samp>Hello from HCR</samp>. Press <kbd>q</kbd> to quit the dashboard, then run <code>hcr kill serve</code> to stop the server.</p>
 
       <Content />
       <a class="text-link" href="#top">Back to top ↑</a>

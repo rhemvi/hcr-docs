@@ -1,0 +1,14 @@
+version: '3'
+
+tasks:
+  poll:
+    desc: Read the web project's home page every three seconds
+    cmds:
+      - |
+        while true; do
+          curl -fsS --max-time 2 http://127.0.0.1:8765/ || exit 1
+          sleep 3
+        done
+    ready:
+      log: Hello from HCR
+      timeout: 10s

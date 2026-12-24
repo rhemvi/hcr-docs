@@ -2,3 +2,5 @@
 /.astro/
 /dist/
 /.task/
+/examples/web/public/
+/examples/*/.task/

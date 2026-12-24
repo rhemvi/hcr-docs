@@ -58,7 +58,10 @@ go install ./app/hcr`;
   {manual && targets.map(({ archive }) => <Code lang="bash" code={nightly(archive)} hidden />)}
   <Code lang="bash" code={fromSource} hidden />
   <div class="destination">
-    <span>Add <code>~/.local/bin</code> to your <code>PATH</code>. <a href={installer.pathname}>View installer</a></span>
+    <span>
+      <small>HCR is still in development, so we recommend the nightly build.</small>
+      Add <code>~/.local/bin</code> to your <code>PATH</code>. <a href={installer.pathname}>View installer</a>
+    </span>
     <span hidden>Go installs to <code>~/go/bin</code> by default. Add it to your <code>PATH</code>.</span>
   </div>
 </div>
@@ -96,6 +99,7 @@ go install ./app/hcr`;
   .options, .destination { color: var(--text); font-size: 14px; line-height: 1.6; padding: 14px 20px; }
   .options { padding-bottom: 0; }
   .destination { border-top: 1px solid var(--line); }
+  .destination small { display: block; margin-bottom: 6px; font-size: 13px; }
   .destination a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
   select { border: 1px solid #34404c; border-radius: 6px; background: #141d27; color: var(--bright); padding: 6px 10px; }
   #install-commands :global(pre) { font-size: 13px; padding: 16px 20px 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
