@@ -161,16 +161,17 @@ Keys are case-sensitive. Uppercase shortcuts use Shift.
 | `R` | Restart the selected local task. |
 | `Enter` / `Esc` | Open the selected task’s logs / return to cards. `Enter` also closes logs. |
 | `a` / `Ctrl+]` | Attach to a live terminal from cards or logs / detach and return. |
-| `↑` `↓` or `k` `j` | Scroll logs. Scrolling up pauses the view, not the process. |
+| `↑` `↓` or `k` `j` | Scroll logs. Scrolling up pauses live updates only when there’s earlier output to show. |
 | `g` or `Home` | Jump to the top of the log. |
 | `G` or `End` | Resume following live output. |
-| `d` | Stop the current project **without confirmation** in All or Local. |
+| `d` | Review and confirm stopping the current project in All or Local. |
 | `c` | Clear the selected task’s finished history from cards or logs. |
-| `C` | Clear the current project’s finished history in All or Local. |
+| `C` | Confirm clearing the current project’s finished history in All or Local. |
+| `?` | Show keyboard shortcuts from cards or logs. Scroll with `↑` / `↓` and close with `Esc` or `?`. |
 | `r` | Refresh the dashboard or reconnect to Core. |
 | `q` or `Ctrl+C` | Quit the dashboard and leave managed tasks running. When attached, use `Ctrl+]` first. |
 
-> **Project-wide shortcuts:** `d` and `C` always target the current project, even when another project’s card is selected. Both are disabled in Global. Use `s` for one running task instead.
+> **Project-wide shortcuts:** `d` and `C` always target the current project, even when another project’s card is selected. Check the project path, then press `Enter` to confirm or `Esc` to cancel. Both shortcuts are disabled in Global. Use `s` for one running task instead.
 
 ### Reading a card
 
@@ -215,7 +216,7 @@ Stopping a task and removing its history are separate actions. Run these command
 | `hcr clean-history --all` | Clear finished history across all HCR projects in this session. |
 | `hcr kill-all --clean` | Preview and confirm stopping all managed runs and clearing history, including previously finished runs. |
 
-`clean-history` and the dashboard’s `c` and `C` shortcuts remove history **without confirmation**. They never stop processes. Active tasks and ongoing runs keep their history. Clearing one task leaves results for other tasks in the run intact.
+`hcr clean-history` and the dashboard’s single-task `c` shortcut remove finished history **without confirmation**. The project-wide `C` shortcut asks for confirmation. Clearing history never stops processes. Active tasks and ongoing runs keep their history. Clearing one task leaves results for other tasks in the run intact.
 
 Cleared tasks return to **Not started**. This doesn’t erase Task’s `.task` cache, so the next run may still be **Up to date**. Plain `hcr kill-all` keeps history. With `--clean`, you can confirm cleanup even when nothing is running.
 
