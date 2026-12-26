@@ -58,7 +58,7 @@ hcr ls
 
 ## Remote machines
 
-Run `hcr` on your computer to manage tasks on machines connected to your Herdr Core session. You’ll also see active HCR tasks started directly on a connected machine. Try [disconnecting and reconnecting a laptop](../#targets) in the demo to see how remote tasks keep running.
+Run `hcr` on your computer to manage tasks on machines connected to your Herdr Core session. You’ll also see active HCR tasks started directly on a connected machine. See [how one dashboard brings local and remote tasks together](../#targets).
 
 ### Connect a machine
 
