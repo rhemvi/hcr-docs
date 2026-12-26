@@ -2,7 +2,6 @@ const demo = document.querySelector<HTMLElement>('#demo')!;
 const element = (selector: string) => demo.querySelector<HTMLElement>(selector)!;
 const buttons = (selector: string) => [...demo.querySelectorAll<HTMLButtonElement>(selector)];
 const scopes = buttons('.scopes button');
-const hosts = buttons('.hosts button');
 const board = element('#board');
 const logs = element('#logs');
 const toggle = element('#toggle');
@@ -11,8 +10,6 @@ const machines = [...demo.querySelectorAll<HTMLElement>('.machine')];
 const previous = element('#previous');
 const next = element('#next');
 const pageSize = 5;
-const result = element('#result span');
-const showTask = element('#result button');
 
 const groups = [...demo.querySelectorAll<HTMLElement>('.group')].map((group, index) => {
   const host = group.dataset.host!;
@@ -27,11 +24,9 @@ const tasks = groups.flatMap(group => group.tasks);
 type Task = typeof tasks[number];
 const live = (task: Task) => ['Running', 'Ready'].includes(task.card.dataset.state!);
 const address = (task: Task) => task.card.querySelector('.address')!.textContent!;
-const service = (host: string) => tasks.find(task => task.host === host && task.name === 'serve')!;
 
 let scope = 'All';
 let selected: Task | undefined = tasks[0];
-let target = service('studio');
 let page = 0;
 let sequence = 12;
 
@@ -59,20 +54,6 @@ function renderMachines() {
   });
 }
 
-function renderMap() {
-  for (const host of hosts) {
-    const task = service(host.dataset.host!);
-    host.setAttribute('aria-pressed', String(target === task));
-    host.querySelector('span')!.textContent = live(task) ? address(task) : task.card.dataset.state!;
-  }
-  const on = target.host ? ` --on ${target.host}` : '';
-  const project = `${on} -d ${target.path}`;
-  element('.command code').textContent = live(target)
-    ? `hcr restart${project} serve`
-    : `hcr${project} serve --detach`;
-  element('#launch').textContent = live(target) ? 'Restart in demo' : 'Run in demo';
-}
-
 function render() {
   board.classList.toggle('this-pc', scope === 'This PC');
   const shown = tasks.filter(visible);
@@ -98,7 +79,6 @@ function render() {
     restart.hidden = !selected.current && !selected.host;
     toggle.querySelector('span')!.textContent = `${live(selected) ? 'Stop' : 'Start'} ${selected.name}`;
   }
-  renderMap();
 }
 
 function setTask(task: Task, state: string, id: string) {
@@ -112,11 +92,9 @@ function change(task: Task, stop: boolean) {
     setTask(task, 'Stopped', address(task));
   } else {
     const id = `${task.host ? task.host + '/' : ''}t${sequence++}`;
-    const state = task.initialState === 'Not started' ? 'Ready' : task.initialState;
+    const state = task.initialState;
     setTask(task, state, state === 'Up to date' ? '' : id);
   }
-  result.textContent = '';
-  showTask.hidden = true;
   const focused = document.activeElement === task.card;
   showBoard();
   if (task.card.hidden && focused) {
@@ -180,37 +158,12 @@ function pageMachines(direction: number) {
 previous.addEventListener('click', () => pageMachines(-1));
 next.addEventListener('click', () => pageMachines(1));
 
-for (const host of hosts) host.addEventListener('click', () => {
-  target = service(host.dataset.host!);
-  result.textContent = '';
-  showTask.hidden = true;
-  renderMap();
-});
-element('#launch').addEventListener('click', () => {
-  selected = target;
-  scope = target.host ? 'Remote' : 'This PC';
-  page = 0;
-  change(target, false);
-  result.textContent = `serve · ${address(target)} · Ready`;
-  showTask.hidden = false;
-});
-showTask.addEventListener('click', () => {
-  scope = target.host ? 'Remote' : 'This PC';
-  selected = target;
-  showBoard();
-  target.card.focus();
-  target.card.scrollIntoView({ block: 'center' });
-});
-
 element('#reset').addEventListener('click', () => {
   for (const task of tasks) setTask(task, task.initialState, task.initialAddress);
   selected = tasks[0];
   scope = 'All';
   page = 0;
   sequence = 12;
-  target = service('studio');
-  result.textContent = '';
-  showTask.hidden = true;
   showBoard();
 });
 

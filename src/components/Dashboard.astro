@@ -24,7 +24,6 @@ const projects = [
   ] },
   { name: 'api', path: '/srv/api', host: '', tasks: [serve, worker] },
   { name: 'api', path: '/srv/api', host: 'mini', tasks: [serve, worker] },
-  { name: 'api', path: '/srv/api', host: 'studio', tasks: [{ ...serve, state: 'Not started', id: '' }] },
 ];
 ---
 
@@ -63,7 +62,7 @@ const projects = [
           ))}
         </div>
         {projects.map(({name, path, host, tasks}, i) => (
-          <div class="group" data-host={host} data-path={path} hidden={tasks.every(t => !t.id)}>
+          <div class="group" data-host={host} data-path={path}>
             <div class="line">
               <strong>
                 {host ? <span class="remote">{host} · </span> : <span class="prefix">{i ? 'Other projects' : 'Current project'} · </span>}
@@ -94,42 +93,6 @@ const projects = [
         <button id="back">← Back to tasks <kbd>Esc</kbd></button>
         <p></p>
         <pre></pre>
-      </div>
-    </div>
-  </div>
-
-  <div class="split" id="targets">
-    <div>
-      <p class="eyebrow">Remote machines</p>
-      <h2>Where does<br /> the task run?</h2>
-      <p>Two machines can both have a terminal called <code>t7</code>. HCR shows the local one as <code>t7</code> and the one on <code>mini</code> as <code>mini/t7</code>.</p>
-      <p>Choose a machine to start or restart <code>serve</code> in <code>/srv/api</code>. This updates the demo above without connecting to a real machine.</p>
-      <a class="text-link" href={`${import.meta.env.BASE_URL}docs/#remote-machines`}>Connect a remote machine <svg class="arrow" aria-hidden="true"><use href="#external" /></svg></a>
-    </div>
-    <div class="map">
-      <div class="origin"><span aria-hidden="true">❯_</span> Your terminal</div>
-      <svg class="branches" viewBox="0 0 300 44" preserveAspectRatio="none" fill="none" aria-hidden="true">
-        <path d="M150 0V44M50 44V30Q50 22 58 22H242Q250 22 250 30V44" />
-        <circle cx="150" cy="22" r="3" />
-      </svg>
-      <div class="hosts" role="group" aria-label="Run serve on">
-        {projects.filter(project => project.tasks.some(task => task.name === 'serve')).map(({ host }) => (
-          <button data-host={host} aria-pressed={host === 'studio'}>
-            <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
-              {host ? <path d="M4 5h24v9H4zM4 18h24v9H4zM8 9.5h2m2 0h2m-6 13h2m2 0h2m7-13h3m-3 13h3"/> : <path d="M5 6h22v16H5zM5 22l-3 4h28l-3-4M12 12l2 2-2 2m4 0h4"/>}
-            </svg>
-            {host || 'This PC'}
-            <span></span>
-          </button>
-        ))}
-      </div>
-      <div class="command">
-        <code aria-live="polite"></code>
-        <button class="button primary" id="launch">Run in demo</button>
-      </div>
-      <div id="result" aria-live="polite">
-        <span></span>
-        <button hidden>Show task ↑</button>
       </div>
     </div>
   </div>
@@ -184,24 +147,8 @@ const projects = [
   #logs p { margin-top: 20px; }
   #logs pre :global(span) { color: var(--green); }
   #logs pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 0; }
-  #targets { border-bottom: 1px solid var(--line); }
-  .map { font: 14px var(--mono); text-align: center; min-width: 0; }
-  .origin { display: inline-flex; gap: 10px; align-items: center; }
-  .origin span { color: var(--mint); font-weight: bold; }
-  .branches { display: block; width: 100%; height: 50px; stroke: #407377; }
-  .branches circle { fill: var(--mint); }
-  .hosts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 -6px; }
-  .hosts button { margin: 0 6px; border: 1px solid #34404c; border-radius: 10px; background: var(--panel); padding: 16px 0; display: grid; justify-items: center; gap: 8px; }
-  .hosts svg, .hosts span, #result { color: var(--text); }
-  .hosts [aria-pressed=true] { border-color: var(--mint); color: var(--mint); background: #102125; }
-  .hosts [aria-pressed=true] svg { color: inherit; }
-  .command { margin: 18px 0 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; text-align: left; }
-  .command code { text-wrap: balance; word-break: keep-all; }
-  .command button { min-height: 36px; font: 600 14px 'Inter Variable', sans-serif; padding: 0 12px; }
-  #result { min-height: 1.6em; font-size: 13px; }
-  #result button { margin-left: 6px; color: var(--mint); }
   @media (max-width: 990px) {
-    .terminal, .map { font-size: 12px; }
+    .terminal { font-size: 12px; }
     .cards { gap: 8px; }
     .card { padding: 10px; }
   }
@@ -216,10 +163,6 @@ const projects = [
     .scopes { justify-content: space-between; gap: 4px; }
     .controls { font-size: 12px; gap: 8px; justify-content: flex-start; }
     .controls .muted { width: 100%; }
-    .command button { width: 100%; }
-    .command code { font-size: 12px; }
     .group strong .muted { display: none; }
-    .hosts button { margin: 0 3px; }
-    .hosts { margin: 0 -3px; }
   }
 </style>
