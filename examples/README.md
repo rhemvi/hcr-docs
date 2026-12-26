@@ -43,7 +43,7 @@ In **All**, `poll` is your local task. The web server is still running under **O
 
 Select `poll` and press `s` to start it. It requests the page every three seconds. Its `ready.log` check looks for **Hello from HCR** in the output. Once the card shows **Ready**, press `Enter` to watch the responses, then `Esc` to return to the cards.
 
-Press `Tab` to switch to **Local**. Only `poll` appears. Press `Tab` again for **Global** to see both services. Press `q` to leave them running.
+Press `Tab` for **Project** to see just `poll`. Press `Tab` again for **This PC** to see both services. One more `Tab` opens **Remote**. Both examples run locally, so neither appears there. Press `q` to leave them running.
 
 ### 4. Open HCR outside both projects
 

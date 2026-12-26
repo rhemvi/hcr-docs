@@ -1,0 +1,224 @@
+---
+const routes = [
+  { path: 'M506 129 353 213Q345 217 353 221L392 242Q400 246 392 250L210 350', color: '#51ffcc', offset: 'translate(20 0)' },
+  { path: 'M554 158V215L545 220V253L554 258V334', color: '#50eeff', offset: 'translate(1120 0) scale(-1 1)' },
+  { path: 'M614 129 767 213Q775 217 767 221L728 242Q720 246 728 250L910 350', color: '#65acff', offset: 'translate(-20 0)' },
+];
+---
+
+<svg class="network" viewBox="0 0 1120 488" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  <defs>
+    <pattern id="net-grid" width="84" height="46" patternUnits="userSpaceOnUse" x="14" y="6">
+      <path d="M0 0 84 46M0 46 84 0" stroke="#52c2df" stroke-opacity=".16" stroke-width=".8"/>
+      <circle cx="42" cy="23" r="1.4" fill="#6eddff" opacity=".45"/>
+    </pattern>
+    <radialGradient id="net-fade">
+      <stop offset=".44" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="net-edge"><ellipse cx="560" cy="267" rx="661" ry="263" fill="url(#net-fade)"/></mask>
+    <radialGradient id="net-aura">
+      <stop stop-color="#36ffe0" stop-opacity=".38"/><stop offset="1" stop-color="#087a9a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="net-glass" x2=".8" y2="1">
+      <stop stop-color="#17414a"/><stop offset=".54" stop-color="#091925"/><stop offset="1" stop-color="#165059"/>
+    </linearGradient>
+    <linearGradient id="net-edge-metal">
+      <stop stop-color="#39878a"/><stop offset=".06" stop-color="#143a44"/><stop offset=".46" stop-color="#0b222e"/>
+      <stop offset=".5" stop-color="#43888a"/><stop offset=".54" stop-color="#112e3b"/><stop offset=".94" stop-color="#0b1c2a"/><stop offset="1" stop-color="#2a576f"/>
+    </linearGradient>
+    <linearGradient id="net-aluminum" x2=".65" y2="1">
+      <stop stop-color="#4f9baa"/><stop offset=".48" stop-color="#21465b"/><stop offset=".85" stop-color="#18344c"/><stop offset="1" stop-color="#477891"/>
+    </linearGradient>
+    <linearGradient id="net-steel">
+      <stop stop-color="#316287"/><stop offset=".55" stop-color="#11273f"/><stop offset=".64" stop-color="#265383"/>
+      <stop offset=".65" stop-color="#0c1a31"/><stop offset="1" stop-color="#193753"/>
+    </linearGradient>
+    <filter id="net-glow" x="-160%" y="-60%" width="420%" height="220%">
+      <feGaussianBlur stdDeviation="3.5"/>
+    </filter>
+    <path id="net-tile" d="M-131-7-13-72Q0-79 13-72L131-7Q144 0 131 7L13 72Q0 79-13 72L-131 7Q-144 0-131-7Z"/>
+    <g id="net-layer" stroke="currentColor">
+      <path d="M-137.5 0v12q0 4 6.5 7l118 65q13 7 26 0l118-65q6.5-3 6.5-7V0Z" fill="url(#net-edge-metal)"/>
+      <use href="#net-tile" fill="url(#net-glass)" stroke-width="1.8"/>
+      <use href="#net-tile" fill="url(#net-grid)" opacity=".55"/>
+      <use href="#net-tile" transform="scale(.926)" opacity=".32"/>
+      <path d="m-131 7 118 65q13 7 26 0L131 7" stroke-width="6" filter="url(#net-glow)" opacity=".8"/>
+      <path d="m-122 17 24 13m5 3 6 3m5 3 6 3m159-4 36-20" stroke-width="2.4"/>
+      <path d="M-15 71Q0 80 15 71" stroke="#dbfffc" stroke-width="2"/>
+    </g>
+    <g id="net-base">
+      <ellipse rx="186" ry="98" fill="url(#net-aura)" opacity=".56"/>
+      <use href="#net-tile" stroke="currentColor" transform="translate(0 14) scale(1.09)" stroke-dasharray="3 7" opacity=".45"/>
+      <use href="#net-layer"/>
+      <use href="#net-tile" transform="scale(.86)" fill="#040e19" opacity=".7"/>
+    </g>
+    <g id="net-node">
+      <circle r="8" fill="currentColor" opacity=".7" filter="url(#net-glow)"/>
+      <circle r="4.3" stroke="currentColor" fill="#071624" stroke-width="1.5"/>
+      <circle r="1.6" fill="white"/>
+    </g>
+    <g id="net-traces" stroke="currentColor" stroke-width="1.1">
+      <path d="M-28 213 98 144 182 190 266 144 308 167M98 374 14 328 98 282M266 374 434 282 476 305 518 282M140 144 224 98 266 121 350 75 476 144"/>
+      <path d="M14 282 182 190M-28 259 56 213 98 236 140 213 224 259 266 236 308 259M140 397 266 466 476 351 560 397M434 144 392 167 476 213 518 190" stroke-dasharray="4 6"/>
+    </g>
+  </defs>
+
+  <g mask="url(#net-edge)">
+    <path fill="url(#net-grid)" d="M-90 0H1210V505H-90Z"/>
+    <g opacity=".43">
+      <use href="#net-traces" color="#33ac9f"/>
+      <use href="#net-traces" color="#4189cc" transform="translate(1120 0) scale(-1 1)"/>
+    </g>
+    {[[98,144], [182,190], [266,144], [434,282], [476,305], [140,397], [98,282], [476,213],
+      [1022,144], [938,190], [854,144], [686,282], [644,305], [980,397], [1022,282], [644,213]].map(([x,y],i) =>
+      <use class="beacon" href="#net-node" x={x} y={y} color={x < 560 ? '#55f4ce' : '#74baff'} style={`animation-delay: -${i * .71}s`}/>
+    )}
+  </g>
+
+  <!-- Paired traces carry a bright leading edge and a longer, softer tail. -->
+  {routes.map(({path, color, offset}, i) => (
+    <g stroke={color} style={`--delay: -${i * .73 + .8}s; --spacing: ${i === 1 ? 104 : 208}px; --period: ${i === 1 ? 1.5 : 3}s`}>
+      {[undefined, offset].map((transform, lane) => (
+        <g transform={transform} class:list={['wire', { inbound: lane }]}>
+          <path d={path} stroke-width="5" opacity=".10"/>
+          <path d={path} stroke-width="1.6" opacity=".64"/>
+          <path d={path} class="packet bloom" stroke-width="8"/>
+          <path d={path} class="packet trail" stroke-width="2.4"/>
+          <path d={path} class="packet tail" stroke-width="2"/>
+          <path d={path} class="packet" stroke-width="3.2" stroke="#e9ffff"/>
+        </g>
+      ))}
+    </g>
+  ))}
+
+  <!-- The floating stack echoes the terminal in the hero. -->
+  <g class="hub" transform="translate(560 116)">
+    <ellipse rx="313" ry="130" fill="url(#net-aura)" opacity=".75"/>
+    <g stroke="#66fde3">
+      <ellipse rx="188" ry="79" opacity=".2"/>
+      <ellipse class="orbit" rx="188" ry="79" stroke-width="2" stroke-dasharray="3 37 1 76" opacity=".86"/>
+      <ellipse class="orbit outer" rx="208" ry="91" stroke-dasharray="48 120 3 19" opacity=".4"/>
+    </g>
+    <g transform="scale(.75)">
+      <use href="#net-layer" color="#54a5ff"/>
+      <use href="#net-layer" y="-35" color="#46d5ea"/>
+      <path d="M-137-70V0M137-70V0M0 5V75" stroke="#83ffeb" stroke-dasharray="3 4"/>
+      <g class="float">
+        <use href="#net-layer" y="-70" color="#51ffcd"/>
+        <g transform="matrix(1 -.26 .14 .84 0 -74)" stroke-width="11" stroke-linecap="square">
+          <path d="M-40-23-14 0-40 23M0 23H41" stroke="#36ffbf" filter="url(#net-glow)"/>
+          <path d="M-40-23-14 0-40 23M0 23H41" stroke="#a2ffe4"/>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <g transform="translate(187 380)" color="#51ffcc"><use href="#net-base"/></g>
+  <g transform="translate(560 380)" color="#55e4ff"><use href="#net-base"/></g>
+  <g transform="translate(933 380)" color="#68abff"><use href="#net-base"/></g>
+
+  <!-- Laptop -->
+  <g stroke="#64eccd">
+    <path d="M97 391 217 325 281 360v7l-120 66-64-35Z" fill="url(#net-edge-metal)"/>
+    <path d="M97 391 217 325 281 360 161 426Z" fill="url(#net-glass)"/>
+    <g transform="matrix(1 -.55 1 .55 97 391)">
+      <rect x="5" y="5" width="110" height="34" rx="2" fill="#06151d" stroke-opacity=".5"/>
+      {Array.from({length: 5}, (_,i) => <path d={`M9 ${9 + 6.4 * i}h104`} stroke-dasharray="5 2.5" stroke-linecap="butt" stroke-width="4" opacity=".56"/>)}
+      <rect x="43" y="42" width="34" height="17" rx="2" stroke-opacity=".62"/>
+    </g>
+    <g transform="matrix(1 -.55 .14 1 85 305)">
+      <rect width="120" height="86" rx="5" fill="#193940" stroke-width="1.8"/>
+      <rect x="4" y="4" width="112" height="77" rx="2" fill="#06131c" stroke-opacity=".5"/>
+      <path d="M5 5h110v10H5Z" fill="#134248" stroke="none"/>
+      <path d="M11 10h14" stroke-dasharray="1 5" stroke-width="2"/>
+      <g stroke-width="2.8">
+        <path d="M13 25h23m6 0h14M21 34h36m6 0h26M21 43h13m7 0h33M13 52h45" stroke="#59ffcf"/>
+        <path d="M62 25h33M80 43h22M64 52h14" stroke="#63bfff"/>
+        <path d="M14 63l5 4-5 4"/>
+        <path class="cursor" d="M25 71h10" stroke="white"/>
+      </g>
+    </g>
+    <path d="m236 388 22-12" stroke-width="2" stroke="#d4fff6"/>
+  </g>
+
+  <!-- Mac mini -->
+  <g transform="translate(560 327)" stroke="#78e6ff">
+    <path d="M-86 7V45q0 6 9 11L-15 90q15 8 30 0L77 56q9-5 9-11V7Z" fill="url(#net-edge-metal)"/>
+    <path d="M-77-2-15-36q15-8 30 0L77-2q18 9 0 18L15 50q-15 8-30 0L-77 16q-18-9 0-18Z" fill="url(#net-aluminum)" stroke-width="1.7"/>
+    <path d="M-77 16-15 50q15 8 30 0L77 16" stroke="#d4fdff" stroke-width="1.6"/>
+    <path d="M-77 16-15 50q15 8 30 0L77 16" stroke-width="4" filter="url(#net-glow)"/>
+    <g transform="matrix(1 .55 0 1 -72 40)" fill="#081727" stroke-opacity=".5">
+      <rect width="12" height="4" rx="2"/><rect x="18" width="12" height="4" rx="2"/>
+      <circle cx="46" cy="2" r="2.5"/>
+    </g>
+    <g class="light" fill="#c6ffff">
+      <circle cx="65" cy="44" r="5" filter="url(#net-glow)"/><circle cx="65" cy="44" r="2"/>
+    </g>
+    <path d="m24 75 24-13" stroke="#0a1828" stroke-dasharray="1 3" stroke-width="5"/>
+  </g>
+
+  <!-- Linux server -->
+  <g transform="translate(933 286)" stroke="#76baff">
+    {[70,35,0].map((y,i) => (
+      <g transform={`translate(0 ${y})`}>
+        <path d="M-99-8-24 33 99-34V-6L-24 61-99 20Z" fill="url(#net-steel)"/>
+        <path d="M-99-8 24-75 99-34-24 33Z" fill="url(#net-aluminum)" stroke-width="1.6"/>
+        <path d="M-87-8 24-68 87-34-24 26Z" stroke-opacity=".42"/>
+        <path d="M-24 33v28M-99-8-24 33 99-34" stroke="#afe3ff"/>
+        <path d="M-99-8-24 33 99-34" filter="url(#net-glow)" stroke-width="4"/>
+        <g transform="matrix(1 -.545 0 1 -15 36)">
+          <path d="M0 6h101" stroke="#081932" stroke-width="14" stroke-linecap="butt"/>
+          <path d="M4 6h93" stroke-width="8" stroke-dasharray="1 4" stroke-linecap="butt" opacity=".66"/>
+        </g>
+        <g transform="matrix(1 .545 0 1 -91 4)">
+          <rect width="58" height="13" rx="2" fill="#07182a" stroke="#457ba8"/>
+          <path d="M29 4h24M29 9h24" stroke-dasharray="2 2"/>
+          {[0,1,2].map(j => <circle class="light" cx={6 + 8*j} cy="6.5" r="2" fill="#62ffcf" stroke="none" style={`animation-delay: -${i*.6 + j*.9}s`}/>)}
+        </g>
+      </g>
+    ))}
+  </g>
+</svg>
+
+<style>
+  .network { width: 100%; display: block; overflow: visible; }
+  /* Use the same dash period for every layer of a signal so they stay together around bends. */
+  .wire { --start: -75px; }
+  .inbound { --start: -114px; }
+  .packet {
+    --length: 6px;
+    --shift: 0px;
+    stroke-dasharray: var(--length) calc(var(--spacing) - var(--length));
+    stroke-dashoffset: calc(var(--start) + var(--shift));
+  }
+  .trail { --length: 22px; --shift: 16px; }
+  .bloom { --length: 18px; --shift: 12px; filter: url(#net-glow); }
+  .tail { --length: 18px; --shift: 34px; opacity: .48; }
+  .inbound .packet { --shift: 0px; }
+  .inbound .tail { --shift: -22px; }
+  .outer { --cycle: -950; }
+  @media (max-width: 650px) {
+    .hub { transform: translate(560px, 94px) scale(1.28); }
+    .network { margin-top: 9%; }
+    .wire path { stroke-width: 2.5; }
+    .wire .packet { stroke-width: 5; }
+    .wire .bloom { stroke-width: 11; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .packet { animation: flow var(--period) linear var(--delay) infinite; }
+    .inbound .packet { animation-direction: reverse; animation-delay: calc(var(--delay) - .55s); }
+    .orbit { animation: spin 14s linear infinite; }
+    .outer { animation-direction: reverse; animation-duration: 22s; }
+    .beacon { animation: pulse 3.6s ease-in-out infinite; }
+    .light { animation: pulse 2.1s ease-in-out infinite; }
+    .cursor { animation: pulse 1.4s steps(2) infinite; }
+    .float { animation: hover 5s ease-in-out infinite; }
+  }
+  @keyframes flow {
+    from { stroke-dashoffset: calc(var(--start) + var(--shift)); }
+    to { stroke-dashoffset: calc(var(--start) + var(--shift) - var(--spacing)); }
+  }
+  @keyframes spin { to { stroke-dashoffset: var(--cycle, -936); } }
+  @keyframes pulse { 0%, 100% { opacity: .32; } 50% { opacity: 1; } }
+  @keyframes hover { 50% { transform: translateY(-7px); } }
+</style>

@@ -2,7 +2,7 @@
 
 [Task](https://taskfile.dev/) is the engine behind HCR. One of its strengths is that a short, readable Taskfile can describe both a one-line command and the work that has to happen before it. Thanks to the Task maintainers and contributors, HCR can use those definitions directly. Most existing Taskfiles work unchanged.
 
-Use the **[official Task guide](https://taskfile.dev/docs/guide)** to learn how to write tasks, pass variables, include other Taskfiles and cache builds. The **[Taskfile schema](https://taskfile.dev/docs/reference/schema)** lists the supported keys and types. HCR adds [persistent runs](#detached-runs), the [dashboard](#dashboard) and the [ready extension](#service-readiness) described below.
+Use the **[official Task guide](https://taskfile.dev/docs/guide)** to learn how to write tasks, pass variables, include other Taskfiles and cache builds. The **[Taskfile schema](https://taskfile.dev/docs/reference/schema)** lists the supported keys and types. HCR adds [persistent runs](#detached-runs), [remote machines](#remote-machines), the [dashboard](#dashboard) and the [ready extension](#service-readiness) described below.
 
 ### Using an existing project
 
@@ -31,6 +31,7 @@ Use a foreground run when your shell needs the result of a command. Use a manage
 | --- | --- |
 | `hcr build` | Runs in your terminal and waits for success or failure. No Core required. |
 | `hcr build --detach` | Submits a managed run to Core and returns immediately after submission. |
+| `hcr --on mini -d /srv/api serve --detach` | Submits `serve` to Core on the [remote machine](#remote-machines) named `mini`. |
 | `hcr` | Opens the dashboard. Starting a task here also creates a managed run. |
 
 Pass `--detach` with an explicit task name, not with a lifecycle command like `restart`. The detached command prints a run name and the coordinator’s terminal address.
@@ -41,7 +42,7 @@ Pass `--detach` with an explicit task name, not with a lifecycle command like `r
 
 A coordinator reads the Taskfile once per run and tracks progress. Core owns the command terminals. Closing your shell or pressing `q` in the dashboard leaves them running. Editing the Taskfile affects future runs, not one already in progress. This does not turn a command into an automatically restarting system service.
 
-Only HCR-managed commands in the same local Core session appear on the dashboard. A foreground `hcr build`, an unrelated process or a terminal you opened directly in Core won’t appear as an HCR task.
+The dashboard includes HCR-managed tasks in your local Core session and active tasks on connected machines. A foreground `hcr build`, an unrelated process or a terminal you opened directly in Core won’t appear as an HCR task.
 
 ### Running more than one project
 
@@ -53,11 +54,68 @@ hcr -d payments serve --detach
 hcr ls
 ```
 
-`hcr ls` shows the project directory, task name, terminal address and state for each running or pending task. Use the directory to target a project, or an address to target a particular active instance. A finished job disappears from `ls`; its result stays in that project’s dashboard until cleared or removed by Core.
+`hcr ls` shows the project directory, task name, terminal address and state for each running or pending task on this PC and connected machines. Use the directory to target a project, or an address to target a particular active instance. Finished jobs disappear from `ls`. Open the project dashboard on the machine that ran the job to see retained results.
+
+## Remote machines
+
+Run `hcr` on your computer to manage tasks on machines connected to your Herdr Core session. You’ll also see active HCR tasks started directly on a connected machine. See [how one dashboard brings local and remote tasks together](../#targets).
+
+### Connect a machine
+
+Install HCR on both computers. Check that `hcr --help` lists `--on` on each one. Make sure the remote Core server can find `hcr` on its `PATH`. The project, Taskfile and dependencies must already be on the remote machine.
+
+HCR uses machines registered through Herdr Desktop or the Core CLI. If you can already SSH to a host called `mac-mini`, register it locally under the name `mini`. Skip the first command if it’s already registered.
+
+```sh
+hc machine add mac-mini --name mini
+hc machine ls
+```
+
+Look for **connected** next to `mini`. Use the name from `hc machine ls` in HCR commands.
+
+### Launch from your local terminal
+
+Suppose the Taskfile on `mini` defines a task called `serve` in `/srv/api`. To try the [sample Taskfile](#sample-taskfile) instead, save it on that machine and substitute its directory for `/srv/api`.
+
+```sh
+hcr --on mini -d /srv/api serve --detach
+hcr ls
+```
+
+- **Choose the project** with `-d`. An absolute path refers to the remote filesystem. A relative path starts at the remote user’s home directory, which is also the default if you omit `-d`.
+- **Launch with `--detach`.** Core invokes HCR on `mini` with your explicit arguments. That copy of HCR uses its own Core session, Taskfile, environment and ready services. HCR doesn’t sync files, install dependencies or forward your local environment.
+- **Check the run** with `hcr ls`. The submission receipt identifies the coordinator and confirms that Core accepted the run. The task can still fail. Look in the **TERMINAL** column for the task’s live address. If submission times out or the connection drops, check for the run before submitting it again.
+
+For example, the same task can run on two machines with the same terminal number. The prefix tells you which one you’ll control.
+
+```text
+PROJECT          TASK     TERMINAL  STATE
+"/srv/api"       "serve"  t7        Ready
+"/srv/api"       "serve"  mini/t7   Ready
+```
+
+### Control a remote run
+
+Open the [dashboard](#dashboard) locally and switch to **Remote**. Select a task and press `Enter` for logs or `a` to attach to a live terminal. Press `s` on a card to stop the task. For a waiting parent, this cancels the entire run.
+
+From the command line, use the full address from `hcr ls`. Replace the addresses below with your own.
+
+```sh
+hcr attach mini/t7   # Press Ctrl+] to detach
+hcr restart mini/t7
+hcr ls               # Look up the replacement terminal
+hcr kill mini/t12
+```
+
+You can also restart by name with `hcr restart --on mini -d /srv/api serve`. Leave off `--detach` for restarts.
+
+Use `R` or restart by address for an active primary task, even while it waits for a dependency. These shortcuts read the project’s default Taskfile and use the task’s current defaults. They can’t restart a secondary parallel instance. To supply the original variables or arguments again, stop the task and launch it with those values.
+
+**Only managed launches and named restarts use `--on`.** Run `hcr ls` locally for all machines. Use a qualified address for `attach` and `kill`. Foreground runs, Taskfile inspection, `down`, `kill-all` and history cleanup stay on the machine where you run the command.
 
 ## Controlling tasks
 
-Commands that take a task name resolve it in the selected directory. `attach` and `kill` also accept active terminal addresses. In these examples, replace `t7` with the address from your own `hcr ls` output.
+Commands that take a task name resolve it in the selected directory. `attach` and `kill` also accept active terminal addresses. For [remote runs](#control-a-remote-run), include the machine prefix. In these examples, replace `t7` with the address from your own `hcr ls` output.
 
 | Command | Scope and effect |
 | --- | --- |
@@ -67,9 +125,9 @@ Commands that take a task name resolve it in the selected directory. `attach` an
 | `hcr kill t7` | Stop the identified command or cancel a waiting run by its coordinator address. |
 | `hcr restart serve` | Stop the local task if active and submit a fresh managed run. No `--detach` needed. |
 | `hcr -d storefront down` | Stop active tasks and pending startup in `storefront` without confirmation. |
-| `hcr kill-all` | Preview HCR work across all projects in this Core session. Confirm with `y` or `yes` to stop it. |
+| `hcr kill-all` | Preview HCR work across all local projects in this Core session. Confirm with `y` or `yes` to stop it. |
 
-If a local task is literally named `t7`, the task name takes precedence over the address. Use the dashboard to select the exact card, or target the address from a directory without that task.
+If a local task is literally named `t7`, the task name takes precedence over the address. Use the dashboard to select the exact card, or target the address from a directory without that task. If a local task is named `mini/t7` and a remote terminal has that address, HCR rejects the ambiguous request.
 
 ### Waiting parents and parallel commands
 
@@ -143,11 +201,20 @@ Run `hcr` with no arguments to open the dashboard. Try the [interactive demo](..
 
 | View | Cards shown |
 | --- | --- |
-| **All** | The current project first, including its idle and finished tasks. Other projects show only running and pending work. |
-| **Local** | Tasks in the project where you opened HCR, including finished dependencies. |
-| **Global** | Running and pending tasks across this Core session, including the current project. No local Taskfile required. |
+| **All** | The current project first, then running and pending work from other local projects and connected machines. |
+| **Project** | All tasks in the current local project, including idle tasks and finished dependencies. |
+| **This PC** | Running and pending tasks across local projects, including the current project. |
+| **Remote** | Registered machines and their connection states, followed by running and pending tasks grouped by machine and project. |
 
-The current project is the directory where you opened `hcr`, or the directory selected with `-d`. Moving the selection to another project doesn’t change it. To see the finished steps behind a service, reopen HCR in that service’s directory.
+The current project is the directory where you opened `hcr`, or the directory selected with `-d`. Moving the selection to another project doesn’t change it. **This PC** and **Remote** work even in directories without a Taskfile.
+
+### Machine availability
+
+In **Remote**, the Machines list shows how many hosts are connected. Each available host shows running and pending counts or **Idle**. **Unreachable** means Core can’t reach the host. **Progress unavailable** means the machine is connected but HCR couldn’t read all task progress. **All** summarizes these issues next to the live count.
+
+Use `PgUp` and `PgDn` to page through up to five machines at a time. Shorter terminals may show fewer. Paging leaves the task list and selection in place. If your build lacks the machine list, check `hcr --version` and [update HCR](#installation).
+
+HCR doesn’t scan remote directories for Taskfiles. A remote project disappears when its last active task finishes or the machine disconnects. To see finished runs and their logs, open `hcr` in that project on the machine that ran them.
 
 ### Keyboard shortcuts
 
@@ -156,22 +223,23 @@ Keys are case-sensitive. Uppercase shortcuts use Shift.
 | Key | Action |
 | --- | --- |
 | `Tab` / `Shift+Tab` | Cycle forward or backward through views. |
+| `PgUp` / `PgDn` | Page through machines in Remote. |
 | Arrow keys or `h` `j` `k` `l` | Move between task cards. |
-| `s` | Start an idle local task, stop a live task or cancel a waiting run. |
-| `R` | Restart the selected local task. |
+| `s` | Start a task in the current project, stop a live task or cancel a waiting run on any connected machine. |
+| `R` | Restart a task in the current project or an active remote primary task. |
 | `Enter` / `Esc` | Open the selected task’s logs / return to cards. `Enter` also closes logs. |
 | `a` / `Ctrl+]` | Attach to a live terminal from cards or logs / detach and return. |
 | `↑` `↓` or `k` `j` | Scroll logs. Scrolling up pauses live updates only when there’s earlier output to show. |
 | `g` or `Home` | Jump to the top of the log. |
 | `G` or `End` | Resume following live output. |
-| `d` | Review and confirm stopping the current project in All or Local. |
-| `c` | Clear the selected task’s finished history from cards or logs. |
-| `C` | Confirm clearing the current project’s finished history in All or Local. |
+| `d` | Review and confirm stopping the current project in All or Project. |
+| `c` | Clear the selected local task’s finished history from cards or logs. |
+| `C` | Confirm clearing the current project’s finished history in All or Project. |
 | `?` | Show keyboard shortcuts from cards or logs. Scroll with `↑` / `↓` and close with `Esc` or `?`. |
 | `r` | Refresh the dashboard or reconnect to Core. |
 | `q` or `Ctrl+C` | Quit the dashboard and leave managed tasks running. When attached, use `Ctrl+]` first. |
 
-> **Project-wide shortcuts:** `d` and `C` always target the current project, even when another project’s card is selected. Check the project path, then press `Enter` to confirm or `Esc` to cancel. Both shortcuts are disabled in Global. Use `s` for one running task instead.
+> **Project-wide shortcuts:** `d` and `C` always target the current project, even when another project’s card is selected. Check the project path, then press `Enter` to confirm or `Esc` to cancel. Both shortcuts are disabled in This PC and Remote. Use `s` for one running task instead.
 
 ### Reading a card
 
@@ -193,9 +261,11 @@ Core events update cards automatically, including changes made in another shell.
 
 ## Logs and attachment
 
-**Use logs to observe.** Select a task and press `Enter`. The output view lists commands in execution order with terminal addresses, output and results. You can scroll back while the program continues, then use `G` to catch up. Waiting parents retain earlier command output from the same run.
+**Use logs to observe.** Select a task and press `Enter`. The output view lists commands in execution order with terminal addresses, output and results. Live commands stream colors and progress updates without taking keyboard control. Scroll up to pause the view while the command continues. Press `G` to follow live output again.
 
-**Attach to interact.** Press `a` on a live task or run `hcr attach serve`. While attached, keystrokes go to the program. Use `Ctrl+]` to detach without terminating it. `Ctrl+C` may interrupt the program; it’s not the detach shortcut.
+Earlier output stays visible between commands and while a parent waits for another task. Finished commands use Core’s plain-text history. If streaming is unavailable, HCR displays text snapshots and retries the stream.
+
+**Attach to interact.** Press `a` on a live task or run `hcr attach serve` locally. For a remote terminal, use its full address, such as `hcr attach mini/t7`. While attached, keystrokes go to the program. Use `Ctrl+]` to detach without terminating it. Pressing `Ctrl+C` may interrupt the program.
 
 ### How much output is retained?
 
@@ -207,14 +277,14 @@ Task’s `silent` and secret masking settings affect command announcements. They
 
 ## History and cleanup
 
-Stopping a task and removing its history are separate actions. Run these commands from the project you want to clean, or use `-d` to select it.
+Cleanup only affects the local Core session. Run these commands on the machine that owns the history. Select the project by changing directories or passing `-d`.
 
 | Command | Effect |
 | --- | --- |
 | `hcr clean-history build` | Remove the finished result and logs for `build` only. |
 | `hcr clean-history` | Clear finished history for the selected project. |
-| `hcr clean-history --all` | Clear finished history across all HCR projects in this session. |
-| `hcr kill-all --clean` | Preview and confirm stopping all managed runs and clearing history, including previously finished runs. |
+| `hcr clean-history --all` | Clear finished history across all local HCR projects in this session. |
+| `hcr kill-all --clean` | Preview and confirm stopping all local managed runs and clearing history, including previously finished runs. |
 
 `hcr clean-history` and the dashboard’s single-task `c` shortcut remove finished history **without confirmation**. The project-wide `C` shortcut asks for confirmation. Clearing history never stops processes. Active tasks and ongoing runs keep their history. Clearing one task leaves results for other tasks in the run intact.
 
@@ -245,6 +315,10 @@ Check `hcr --list-all` in the directory containing your Taskfile. Internal tasks
 ### I can’t find a detached run
 
 Check `hcr ls` first. If the command has already exited, inspect its card from the project directory. Make sure both shells use the same local Core session. `HC_SESSION` defaults to `default`; `HC_SOCKET` overrides the configured socket path. Compare the path in the disconnected footer with the server you intended to use.
+
+### I can’t see a remote task
+
+Check `hc machine ls` and the **Remote** view. A connection loss can hide a task that’s still running. Once the machine reconnects, run `hcr ls` before retrying. If a launch fails, check the project path on that machine and confirm its Core server can find a compatible `hcr` on its `PATH`. See [Remote machines](#remote-machines).
 
 ### My dependent task never starts
 
