@@ -1,0 +1,164 @@
+---
+const signals = [
+  { path: '#hero-mint', color: '#50ffcd', delay: -1 },
+  { path: '#hero-cyan', color: '#4afde5', delay: -2.35 },
+  { path: '#hero-blue', color: '#69baff', delay: -0.45 },
+];
+
+// Each ring expands as a signal reaches the node.
+const nodes = [
+  { x: 168, y: 230, color: '#4cf4ce', delay: -0.83 },
+  { x: 588, y: 92, color: '#4cf4ce', delay: -2.28 },
+  { x: 630, y: 207, color: '#4cf4ce', delay: -0.83 },
+  { x: 210, y: 391, color: '#65bfff', delay: -2.35 },
+  { x: 546, y: 391, color: '#65bfff', delay: -2.35 },
+  { x: 630, y: 345, color: '#65bfff', delay: -1.07 },
+];
+---
+
+<svg class="sessions" aria-hidden="true" width="760" height="540" viewBox="0 0 760 540" fill="none">
+  <defs>
+    <filter id="hero-soft" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="3"/></filter>
+    <radialGradient id="hero-aura">
+      <stop stop-color="#35ffc4" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#128ebd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hero-clearance">
+      <stop offset=".14" stop-color="black"/><stop offset=".22" stop-color="white"/>
+    </linearGradient>
+    <mask id="hero-artwork"><path fill="url(#hero-clearance)" d="M0 0h760v540H0z"/></mask>
+    <path id="hero-mint" d="M84 92 294 207M462 161 588 92 672 138 756 92"/>
+    <path id="hero-cyan" d="M42 207 126 253 168 230 294 299M756 184 672 230 630 207 462 299"/>
+    <path id="hero-blue" d="M126 437 294 345M462 345 546 391 630 345 714 391M588 460 420 368"/>
+    <path id="hero-rim-light" d="M-163 9-17 89Q0 98 17 89L163 9"/>
+    <g id="hero-flare" stroke="currentColor" stroke-dasharray="30 390">
+      <use href="#hero-rim-light" stroke-width="7" filter="url(#hero-soft)"/>
+      <use href="#hero-rim-light" stroke="#e8ffff" stroke-width="2.4"/>
+    </g>
+    <pattern id="hero-grid" width="84" height="46" patternUnits="userSpaceOnUse">
+      <path d="M0 0 84 46M0 46 84 0" stroke="#60bfca" stroke-opacity=".16" stroke-width=".8"/>
+      <circle cx="42" cy="23" r="1.3" fill="#7bcace" opacity=".38"/>
+    </pattern>
+    <radialGradient id="hero-fade"><stop offset=".42" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="hero-edge"><ellipse cx="380" cy="270" rx="380" ry="270" fill="url(#hero-fade)"/></mask>
+    <linearGradient id="hero-face" x2=".8" y2="1">
+      <stop stop-color="#153a40"/><stop offset=".6" stop-color="#0a1c24"/><stop offset="1" stop-color="#164148"/>
+    </linearGradient>
+    <linearGradient id="hero-rim">
+      <stop stop-color="#266267"/><stop offset=".08" stop-color="#0b2a34"/><stop offset=".45" stop-color="#13363c"/><stop offset=".5" stop-color="#3c887f"/><stop offset=".55" stop-color="#0c202a"/><stop offset=".94" stop-color="#0d2931"/><stop offset="1" stop-color="#3c887f"/>
+    </linearGradient>
+    <filter id="hero-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+    <path id="hero-tile" d="M-163-9 -17-89 Q0-98 17-89 L163-9 Q180 0 163 9 L17 89 Q0 98-17 89 L-163 9 Q-180 0-163-9Z"/>
+    <g id="hero-layer" stroke="currentColor" stroke-linejoin="round">
+      <path d="M-171.5 0v19q0 5 8.5 9l146 80q17 9 34 0l146-80q8.5-4 8.5-9V0Z" fill="url(#hero-rim)"/>
+      <use href="#hero-tile" fill="url(#hero-face)" stroke-width="2"/>
+      <use href="#hero-tile" fill="url(#hero-grid)" opacity=".5"/>
+      <use href="#hero-tile" transform="scale(.925)" opacity=".22"/>
+      <path d="m-158 21 32 17m5 3 8 4m5 3 8 4M96 54l52-28" stroke-width="3"/>
+      <use href="#hero-rim-light" stroke-width="6" filter="url(#hero-glow)"/>
+      <path d="m-20 87.5 3 1.5q17 9 34 0l3-1.5" stroke="#e1ffff" stroke-width="2"/>
+    </g>
+    <g id="hero-node">
+      <circle r="10" fill="currentColor" filter="url(#hero-glow)" opacity=".6"/>
+      <circle r="5" fill="#08191d" stroke="currentColor" stroke-width="1.5"/>
+      <circle r="2" fill="currentColor"/>
+    </g>
+    <path id="hero-prompt" d="M-50-30 -15 0-50 30M1 30H52"/>
+  </defs>
+  <g mask="url(#hero-edge)">
+    <path fill="url(#hero-grid)" d="M0 0h760v540H0z"/>
+    <g stroke="#338386" stroke-width="1.4">
+      <use href="#hero-mint"/>
+      <use href="#hero-cyan"/>
+      <path d="M126 437 294 345M420 368 588 460"/>
+      <path d="M42 299 168 368 252 322M504 184 588 138 672 184 756 138M462 345 546 391 630 345 714 391M126 115 210 161 294 115 378 161" stroke-dasharray="4 5"/>
+    </g>
+  </g>
+  <g class="motion" mask="url(#hero-artwork)">
+    <ellipse cx="378" cy="265" rx="340" ry="254" fill="url(#hero-aura)"/>
+    <g stroke="#52f5d1" stroke-width="1.5" stroke-linecap="round">
+      <ellipse class="orbit" cx="378" cy="265" rx="269" ry="144" stroke-dasharray="2 34 1 83" opacity=".55"/>
+      <ellipse class="orbit outer" cx="378" cy="265" rx="285" ry="154" stroke-dasharray="50 116 2 24" opacity=".27"/>
+    </g>
+    <g mask="url(#hero-edge)">
+      {signals.map(({ path, color, delay }) => (
+        <g color={color} style={`--delay: ${delay}s`}>
+          <use href={path} class="signal halo"/>
+          <use href={path} class="signal"/>
+          <use href={path} class="signal tip"/>
+        </g>
+      ))}
+    </g>
+  </g>
+  <path d="M168 230 294 299M588 92 462 161M630 207 462 299" stroke="#4cf4ce" opacity=".68"/>
+  {nodes.map(({ x, y, color, delay }) => (
+    <g transform={`translate(${x} ${y})`} color={color}>
+      <use href="#hero-node"/>
+      <circle class="motion port" r="6" stroke="currentColor" style={`--delay: ${delay}s`}/>
+    </g>
+  ))}
+  <g transform="translate(378 163)">
+    <use href="#hero-tile" y="215" stroke="#4f99ce" stroke-dasharray="4 5" opacity=".5"/>
+    <g transform="translate(0 164)" color="#589fdf">
+      <g class="platform" style="--delay: -3.2s; --lift: 4px">
+        <use href="#hero-layer"/>
+        <use href="#hero-flare" class="motion shine"/>
+      </g>
+    </g>
+    <g transform="translate(0 82)" color="#39cacb">
+      <g class="platform middle" style="--delay: -1.6s; --lift: -5px">
+        <use href="#hero-layer"/>
+        <use href="#hero-flare" class="motion shine"/>
+      </g>
+    </g>
+    <path class="rails" d="M-171 0v165M171 0v165M0 92v167" stroke="#67ffd2" stroke-dasharray="3 5" opacity=".85"/>
+    <g class="platform" color="#59f2cc" style="--delay: 0s; --lift: -11px">
+      <use href="#hero-layer"/>
+      <use href="#hero-flare" class="motion shine"/>
+      <g stroke="#62ffcf" stroke-width="13" stroke-linejoin="round" stroke-linecap="square" transform="matrix(1 -.26 .14 .84 0 -7)">
+        <use class="prompt-glow" href="#hero-prompt" filter="url(#hero-glow)"/>
+        <use href="#hero-prompt" stroke="#93ffe1"/>
+      </g>
+    </g>
+  </g>
+</svg>
+
+<style>
+  .sessions { overflow: hidden; pointer-events: none; }
+  .motion { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .motion { display: inline; }
+    /* A shared period keeps the tip, tail and glow together through the turns. */
+    .signal {
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-width: 2.6;
+      stroke-dasharray: 30 180;
+      animation: transmit 2.8s linear var(--delay) infinite;
+    }
+    .halo { stroke-width: 8; filter: url(#hero-soft); }
+    .tip { --lead: -24px; stroke: #ecffff; stroke-width: 3.5; stroke-dasharray: 6 204; }
+    .port { animation: pulse 2.8s ease-in-out var(--delay) infinite; }
+    .orbit { animation: orbit 5.6s linear infinite; }
+    .outer { --turn: -192px; animation-direction: reverse; }
+    .platform { animation: float 5.6s ease-in-out var(--delay) infinite; }
+    .rails { animation: travel 2.8s linear infinite; }
+    .shine { animation: sweep 5.6s linear var(--delay) infinite; }
+    .middle .shine { animation-direction: reverse; }
+    .prompt-glow { animation: breathe 2.8s ease-in-out infinite; }
+  }
+  @keyframes transmit {
+    from { stroke-dashoffset: var(--lead, 0px); }
+    to { stroke-dashoffset: calc(var(--lead, 0px) - 210px); }
+  }
+  @keyframes pulse {
+    0% { opacity: 0; transform: scale(.65); }
+    12% { opacity: .9; }
+    56%, 100% { opacity: 0; transform: scale(2.8); }
+  }
+  @keyframes orbit { to { stroke-dashoffset: var(--turn, -240px); } }
+  @keyframes float { 50% { transform: translateY(var(--lift)); } }
+  @keyframes travel { to { stroke-dashoffset: 48px; } }
+  @keyframes sweep { to { stroke-dashoffset: -420px; } }
+  @keyframes breathe { 50% { opacity: .42; } }
+</style>

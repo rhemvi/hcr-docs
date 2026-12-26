@@ -1,6 +1,7 @@
 ---
 import Page from '../layouts/Page.astro';
 import { Code } from 'astro:components';
+import HeroArtwork from '../components/HeroArtwork.astro';
 import Dashboard from '../components/Dashboard.astro';
 import RemoteMachines from '../components/RemoteMachines.astro';
 import Install from '../components/Install.astro';
@@ -35,7 +36,7 @@ tasks:
             <a class="button" href={`${base}docs/`}>Read the docs <svg class="arrow" aria-hidden="true"><use href="#external" /></svg></a>
           </div>
         </div>
-        <img class="sessions" src={`${base}sessions.svg`} alt="" width="760" height="540" />
+        <HeroArtwork />
       </section>
       <Dashboard />
       <section class="split" id="taskfile">
