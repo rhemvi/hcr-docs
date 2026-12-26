@@ -17,8 +17,8 @@ const chapters = [
 ---
 
 <Page
-  title="HCR documentation — Taskfiles, detached runs and service readiness"
-  description="Start a project from a sample Taskfile, run services with --detach, configure readiness checks and manage terminals from the HCR dashboard."
+  title="HCR documentation — Taskfiles, remote machines and service readiness"
+  description="Run tasks locally or on remote machines with HCR. Connect Herdr Core, launch detached services, check readiness and follow logs in the dashboard."
 >
   <div class="docs">
     <nav class="chapters" aria-label="Documentation">
@@ -30,8 +30,8 @@ const chapters = [
     </nav>
     <article>
       <h1>HCR documentation</h1>
-      <p class="intro">Run a Taskfile in your shell or let HCR keep it running after you leave. Open the dashboard from any directory to see what’s active across your projects.</p>
-      <p>Already installed? <a href="#run-the-examples">Clone the examples and follow along</a> or jump to the <a href="#dashboard">dashboard shortcuts</a>.</p>
+      <p class="intro">Run tasks from your Taskfiles on this PC and remote machines. Open the dashboard from any directory to follow logs, restart a service or attach to a running terminal.</p>
+      <p>Already installed? <a href="#run-the-examples">Try the local examples</a>, <a href="#remote-machines">connect a remote machine</a> or jump to the <a href="#keyboard-shortcuts">dashboard shortcuts</a>.</p>
 
       <h2 id="installation">Installation</h2>
       <p>HCR runs on Linux and macOS. The Task engine is built in, so you don’t need a separate <code>task</code> binary. Choose the nightly build if you don’t have Go installed.</p>
@@ -43,8 +43,8 @@ const chapters = [
       <h3>Open the dashboard</h3>
       <p>The dashboard and detached tasks require <a href="https://github.com/herdrdev/herdr-core#install">Herdr Core</a> (<code>hc</code>) to keep their terminals running. Ordinary foreground tasks work without Core.</p>
       <p>Run <code>hcr</code> in an interactive terminal. If Core is missing, HCR offers to install and start it. If Core is installed but stopped, HCR offers to start it. Type <code>y</code> or <code>yes</code> to accept. Pressing <kbd>Enter</kbd> alone declines.</p>
-      <p>HCR uses <code>curl</code> to download the official installer, verifies its checksum and installs Core in <code>~/.local/bin</code>.</p>
-      <p>In CI or when you redirect standard input or standard error, HCR skips the prompts. Make sure Core is running before you start a detached task. See the <a href="https://github.com/herdrdev/herdr-core#install">Herdr Core installation guide</a>.</p>
+      <p>HCR uses <code>curl</code> to download the official installer, verifies its checksum and installs Core in <code>~/.local/bin</code>. Add that directory to your <code>PATH</code> to use <code>hc</code> directly.</p>
+      <p>In CI or when you redirect standard input or standard error, HCR skips the prompts. Run <code>hc server start</code> before starting a detached task. See the <a href="https://github.com/herdrdev/herdr-core#install">Herdr Core installation guide</a>.</p>
       <p>Only run Taskfiles you trust. Anyone with access to the Core socket can run commands as its owner.</p>
 
       <Walkthrough />
