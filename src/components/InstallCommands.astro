@@ -32,7 +32,7 @@ grep -F "$file" checksums.txt | ${verify} &&
 
 const fromSource = `git clone https://github.com/rhemvi/hcr.git
 cd hcr
-go install ./app/hcr`;
+go install -tags no_remote ./app/hcr`;
 ---
 
 <div class="example" id="install-commands">
@@ -62,7 +62,7 @@ go install ./app/hcr`;
       <small>HCR is still in development, so we recommend the nightly build.</small>
       Add <code>~/.local/bin</code> to your <code>PATH</code>. <a href={installer.pathname}>View installer</a>
     </span>
-    <span hidden>Go installs to <code>~/go/bin</code> by default. Add it to your <code>PATH</code>.</span>
+    <span hidden>Go installs to <code>~/go/bin</code> by default. Add it to your <code>PATH</code>. Like the nightly, this build supports remote machines but doesn’t download Taskfiles.</span>
   </div>
 </div>
 

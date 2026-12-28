@@ -107,7 +107,8 @@
   .chapters [aria-expanded=true]::after { transform: rotate(225deg); }
   .chapters [aria-expanded=false] + #chapters { display: none; }
   #chapters { padding-bottom: 12px; }
-  .docs h2 { scroll-margin-top: 34px; margin-top: 40px; padding-top: 26px; }
+  .docs :is(h2, h3) { scroll-margin-top: 34px; }
+  .docs h2 { margin-top: 40px; padding-top: 26px; }
   .docs article { font-size: 15px; }
   .docs :is(th, td) { font-size: 14px; padding: 10px; }
   .docs h3 { font-size: 19px; }

@@ -32,6 +32,15 @@ The `web` project has three tasks. You only started `check`, but its dependencie
 
 Wait for `serve` to show **Ready** and `check` to show **Completed**. Select `check` with the arrow keys and press `Enter` to see **Hello from HCR** in its logs. Press `Esc`, then `q`.
 
+Back in the shell, compare the active list with the finished task’s output:
+
+```sh
+hcr ls
+hcr logs check
+```
+
+`serve` is still active. `check` has left the list, but its output is still available.
+
 ### 3. Switch projects and start the monitor
 
 ```sh
@@ -41,7 +50,7 @@ hcr
 
 In **All**, `poll` is your local task. The web server is still running under **Other projects**. The finished `build` and `check` tasks stayed in `web`.
 
-Select `poll` and press `s` to start it. It requests the page every three seconds. Its `ready.log` check looks for **Hello from HCR** in the output. Once the card shows **Ready**, press `Enter` to watch the responses, then `Esc` to return to the cards.
+Select `poll` and press `s` to start it. It requests the page every three seconds. Its `ready.log` check looks for **Hello from HCR** in the output. Once the card shows **Ready**, press `Enter` and wait for a few responses. Press `/`, type `hello` and press `Enter`. Use `n` and `N` to move between matches, `G` to follow new responses again and `Esc` to return to the cards.
 
 Press `Tab` for **Project** to see just `poll`. Press `Tab` again for **This PC** to see both services. One more `Tab` opens **Remote**. Both examples run locally, so neither appears there. Press `q` to leave them running.
 
@@ -49,13 +58,16 @@ Press `Tab` for **Project** to see just `poll`. Press `Tab` again for **This PC*
 
 ```sh
 cd ..
-hcr ls
+hcr ls --json
+hcr logs -d monitor poll --tail 3
 hcr
 ```
 
-You’re back in `examples`, which has no Taskfile. Look for `web` → `serve` and `monitor` → `poll`. Select `serve` and press `Enter` to see the monitor’s `GET` requests in the server logs.
+You’re back in `examples`, which has no Taskfile. Look for `serve` and `poll` in the `tasks` array. The log command uses `-d` to find `poll` in `monitor` and prints up to three lines without attaching.
 
-Press `Esc`, then `a` to attach to the live server terminal. Press `Ctrl+]` to detach without interrupting the server. Press `q` to leave the dashboard.
+In **All**, press `m`, type `local` and press `Enter`. Press `p`, type `web` and press `Enter` to narrow those cards to paths containing `web`. Select `serve` and press `Enter` to see the monitor’s `GET` requests in the server logs.
+
+Press `Esc` to return to the cards, then `a` to attach to the live server terminal. Press `Ctrl+]` to detach without interrupting the server. Press `Esc` to clear the filters, then `q` to leave the dashboard.
 
 ### 5. Stop just the examples
 
@@ -68,3 +80,5 @@ hcr ls
 ```
 
 Neither example should appear in the active list. Other projects are unaffected. Run `hcr -d web` to revisit the finished tasks and their logs, then press `q`.
+
+To discard the example logs, run `hcr clean-history -d monitor` and `hcr clean-history -d web` separately. Check each project path before answering `y`. Skip this step to keep the results.
