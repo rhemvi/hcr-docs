@@ -2,11 +2,6 @@
 import { Code } from 'astro:components';
 import CopyButton from './CopyButton.astro';
 
-interface Props {
-  manual?: boolean;
-}
-
-const { manual = true } = Astro.props;
 const installer = new URL(`${import.meta.env.BASE_URL}install.sh`, Astro.site);
 const automatic = `curl -fsSL ${installer} | sh`;
 const targets = [
@@ -16,60 +11,56 @@ const targets = [
   { name: 'macOS Intel', archive: 'hcr_darwin_amd64.tar.gz' },
 ];
 
-function nightly(archive: string) {
+function release(archive: string) {
   const verify = archive.startsWith('hcr_linux') ? 'sha256sum -c -' : 'shasum -a 256 -c -';
-  return `# Download the nightly build
-url=https://github.com/rhemvi/hcr/releases/download/nightly
+  return `# Run in an empty directory
+url=https://github.com/rhemvi/hcr/releases/latest/download
 file=${archive}
-curl -fLO "$url/$file"
-curl -fLO "$url/checksums.txt"
-
-# Verify and install
-grep -F "$file" checksums.txt | ${verify} &&
+curl -fLO "$url/$file" &&
+  curl -fLO "$url/checksums.txt" &&
+  grep -F "  $file" checksums.txt | ${verify} &&
   mkdir -p ~/.local/bin &&
   tar -xzf "$file" -C ~/.local/bin hcr`;
 }
 
-const fromSource = `git clone https://github.com/rhemvi/hcr.git
-cd hcr
-go install -tags no_remote ./app/hcr`;
+const fromSource = `git clone --branch v0.1.0 --depth 1 https://github.com/rhemvi/hcr.git &&
+  cd hcr &&
+  go install -tags no_remote ./app/hcr`;
 ---
 
 <div class="example" id="install-commands">
   <div class="bar">
     <div role="group" aria-label="Installation method">
-      <button aria-pressed="true">Nightly</button>
+      <button aria-pressed="true">Latest release</button>
       <button aria-pressed="false">Go install</button>
     </div>
     <CopyButton id="copy" />
   </div>
-  {manual && (
-    <div class="options">
-      <select aria-label="Installation platform">
-        <option>Automatic (Linux &amp; macOS)</option>
-        <optgroup label="Manual installation">
-          {targets.map(target => <option>{target.name}</option>)}
-        </optgroup>
-      </select>
-    </div>
-  )}
-  <div class="options" id="go-requirements" hidden>Requires Git and Go 1.26.8 or newer</div>
+  <div class="options">
+    <select aria-label="Installation platform">
+      <option>Automatic (Linux &amp; macOS)</option>
+      <optgroup label="Manual installation">
+        {targets.map(target => <option>{target.name}</option>)}
+      </optgroup>
+    </select>
+  </div>
+  <div class="options" id="go-requirements" hidden>Requires Git and <a href="https://go.dev/dl/">Go 1.26.8 or newer</a></div>
   <Code lang="bash" code={automatic} />
-  {manual && targets.map(({ archive }) => <Code lang="bash" code={nightly(archive)} hidden />)}
+  {targets.map(({ archive }) => <Code lang="bash" code={release(archive)} hidden />)}
   <Code lang="bash" code={fromSource} hidden />
   <div class="destination">
     <span>
-      <small>HCR is still in development, so we recommend the nightly build.</small>
+      <small>The installer verifies the archive’s SHA-256 checksum.</small>
       Add <code>~/.local/bin</code> to your <code>PATH</code>. <a href={installer.pathname}>View installer</a>
     </span>
-    <span hidden>Go installs to <code>~/go/bin</code> by default. Add it to your <code>PATH</code>. Like the nightly, this build supports remote machines but doesn’t download Taskfiles.</span>
+    <span hidden>Go installs to <code>~/go/bin</code> by default. Add it to your <code>PATH</code>. Like the release binary, this build supports remote machines but doesn’t download Taskfiles.</span>
   </div>
 </div>
 
 <script>
   const installer = document.querySelector('#install-commands')!;
   const methods = installer.querySelectorAll('button[aria-pressed]');
-  const platform = installer.querySelector('select');
+  const platform = installer.querySelector('select')!;
   const commands = installer.querySelectorAll('pre');
   const requirements = installer.querySelector('#go-requirements')!;
   const source = installer.querySelector('.destination a')!;
@@ -78,9 +69,9 @@ go install -tags no_remote ./app/hcr`;
   function selectMethod(method: number) {
     const go = method === 1;
     methods.forEach((button, i) => button.setAttribute('aria-pressed', String(i === method)));
-    platform?.parentElement?.toggleAttribute('hidden', go);
+    platform.parentElement?.toggleAttribute('hidden', go);
     requirements.toggleAttribute('hidden', !go);
-    const target = platform?.selectedIndex ?? 0;
+    const target = platform.selectedIndex;
     source.toggleAttribute('hidden', target !== 0);
     destinations.forEach((text, i) => text.toggleAttribute('hidden', i !== method));
     const selected = go ? commands.length - 1 : target;
@@ -88,7 +79,7 @@ go install -tags no_remote ./app/hcr`;
     installer.querySelector('#copy')!.textContent = 'Copy';
   }
   methods.forEach((button, i) => button.addEventListener('click', () => selectMethod(i)));
-  platform?.addEventListener('change', () => selectMethod(0));
+  platform.addEventListener('change', () => selectMethod(0));
 </script>
 
 <style>
@@ -100,7 +91,7 @@ go install -tags no_remote ./app/hcr`;
   .options { padding-bottom: 0; }
   .destination { border-top: 1px solid var(--line); }
   .destination small { display: block; margin-bottom: 6px; font-size: 13px; }
-  .destination a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .options a, .destination a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
   select { border: 1px solid #34404c; border-radius: 6px; background: #141d27; color: var(--bright); padding: 6px 10px; }
   #install-commands :global(pre) { font-size: 13px; padding: 16px 20px 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
   @media (max-width: 550px) {

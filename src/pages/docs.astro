@@ -31,13 +31,15 @@ const chapters = [
     <article>
       <h1>HCR documentation</h1>
       <p class="intro">Run tasks from your Taskfiles on this PC and remote machines. Open the dashboard from any directory to follow logs, restart a service or attach to a running terminal.</p>
-      <p>Already installed? <a href="#run-the-examples">Try the local examples</a>, <a href="#register-a-remote-project">register a remote project</a> or jump to the <a href="#keyboard-shortcuts">dashboard shortcuts</a>. If a command fails, start with <a href="#diagnostics"><code>hcr doctor</code></a>.</p>
+      <p>Already installed? <a href="#run-the-examples">Try the local examples</a>, <a href="#register-a-remote-project">register a remote project</a> review <a href="#remote-shutdown-and-cleanup">remote shutdown and cleanup</a> or check the <a href="#keyboard-shortcuts">dashboard shortcuts</a>. If a command fails, start with <a href="#diagnostics"><code>hcr doctor</code></a>.</p>
 
       <h2 id="installation">Installation</h2>
-      <p>HCR runs on Linux and macOS. The Task engine is built in, so you don’t need a separate <code>task</code> binary. Choose <strong>Nightly</strong> for a checksum-verified binary or <strong>Go install</strong> to build from source.</p>
-      <InstallCommands manual={false} />
-      <p>Open a new terminal and run <code>hcr --version</code>. The <a href="https://github.com/rhemvi/hcr/releases/tag/nightly">nightly build</a> reports its commit. Commands can change between builds. To update, wait for managed runs to finish, then rerun the installer or pull the latest source and repeat the Go install command.</p>
-      <p><strong>Remote machines and remote Taskfiles are different.</strong> The nightly and the Go command above use <code>no_remote</code>. You can still run tasks on <a href="#remote-machines">another machine</a> with <code>--on</code>. Taskfiles and includes must be on the filesystem of the machine running the task. If you need HTTP(S) or Git Taskfiles and Task’s download, cache and TLS flags, build from the HCR checkout with <code>go install ./app/hcr</code> instead.</p>
+      <p>HCR runs on Linux and macOS. The Task engine is built in, so you don’t need a separate <code>task</code> binary. Choose <strong>Latest release</strong> for a verified binary from <a href="https://github.com/rhemvi/hcr/releases/latest">GitHub Releases</a> or <strong>Go install</strong> to build <a href="https://github.com/rhemvi/hcr/releases/tag/v0.1.0">v0.1.0</a> from source.</p>
+      <InstallCommands />
+      <p>Open a new terminal and run <code>hcr --version</code>. Release binaries report the version and commit. A local Go build reports <code>dev</code>. Before updating, wait for managed runs to finish. Rerun the installer or build the new release tag in a fresh checkout.</p>
+      <p>Commands may change before v1. Use a <a href="https://github.com/rhemvi/hcr/releases/tag/nightly">nightly build</a> to try unreleased changes.</p>
+      <p>Use a checkout for Go installs because HCR’s <code>go.mod</code> pins a Task fork with a <code>replace</code> directive.</p>
+      <p><strong>Remote machines and remote Taskfiles are different.</strong> The release binaries and the Go command above use <code>no_remote</code>. You can still run tasks on <a href="#remote-machines">another machine</a> with <code>--on</code>. Taskfiles and includes must be on the filesystem of the machine running the task. If you need HTTP(S) or Git Taskfiles and Task’s download, cache and TLS flags, build from the HCR checkout with <code>go install ./app/hcr</code> instead.</p>
 
       <h3>Open the dashboard</h3>
       <p>The dashboard and detached tasks require <a href="https://github.com/herdrdev/herdr-core#install">Herdr Core</a> (<code>hc</code>) to keep their terminals running. Ordinary foreground tasks work without Core.</p>

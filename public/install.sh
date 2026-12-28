@@ -12,7 +12,7 @@ install_hcr() {
     *) echo 'HCR supports x64 and ARM64 processors.' >&2; return 1 ;;
   esac
 
-  url=https://github.com/rhemvi/hcr/releases/download/nightly
+  url=https://github.com/rhemvi/hcr/releases/latest/download
   archive="hcr_${os}_${arch}.tar.gz"
   bin="$HOME/.local/bin"
   tmp=$(mktemp -d)

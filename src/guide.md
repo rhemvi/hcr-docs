@@ -54,6 +54,12 @@ Pass `--detach` with an explicit task name, not with a lifecycle command like `r
 
 **A successful submission is not a successful build.** Dependencies, checks and commands may still be pending. Use `hcr ls` for active work, `hcr logs build -f` to follow output and the project dashboard for final results. For a script that must fail when an ordinary build fails, use the foreground form.
 
+### Watch mode and status checks
+
+Use `hcr --watch build` in the foreground to rebuild when files change. **Managed tasks run once** even with `--watch` or `watch: true`. Detached and remote launches print a notice on standard error. The dashboard shows it in the footer. A command with its own file watcher, such as `npm run dev`, can still keep running under Core.
+
+Use `hcr --status build` in the foreground so your script gets the freshness check’s exit code. HCR rejects `--status` with `--detach`.
+
 ### What stays running?
 
 A coordinator reads the Taskfile once per run and tracks progress. Core owns the command terminals. Closing your shell or pressing `q` in the dashboard leaves them running. Editing the Taskfile affects future runs, not one already in progress. This does not turn a command into an automatically restarting system service.
@@ -105,7 +111,7 @@ Run `hcr` on your computer to manage tasks on machines connected to your Herdr C
 
 ### Connect a machine
 
-Install a recent HCR build on both computers. Make sure the remote Core server can find `hcr` on its `PATH`. The project, Taskfile and dependencies must already be on the remote machine.
+Install [HCR v0.1.0](#installation) or a compatible newer release on both computers. Make sure the remote Core server can find `hcr` on its `PATH`. The project, Taskfile and dependencies must already be on the remote machine.
 
 HCR uses machines registered through Herdr Desktop or the Core CLI. If you can already SSH to a host called `mac-mini`, register it locally under the name `mini`. Skip the first command if it’s already registered.
 
@@ -171,7 +177,26 @@ You can also restart by name with `hcr restart --on mini -d /srv/api serve`. Lea
 
 Use `R` or restart by address for an active primary task, even while it waits for a dependency. These shortcuts read the project’s default Taskfile and use the task’s current defaults. They can’t restart a secondary parallel instance. To supply the original variables or arguments again, stop the task and launch it with those values.
 
-Use `--on` for detached launches, named restarts, `project` commands and `doctor`. Run `hcr ls` locally for all machines. Use a qualified address, not `--on`, for `logs`, `attach` and `kill`. Foreground runs, `--watch`, `--status`, Taskfile inspection, `down`, `kill-all` and history cleanup stay on the machine where you run the command.
+Use `--on` for detached launches, named restarts, `project` commands, `doctor` and the maintenance commands below. Run `hcr ls` locally for all machines. For `logs`, `attach` and `kill`, use a qualified address such as `mini/t7`. Foreground execution, Taskfile inspection and status checks stay local.
+
+### Remote shutdown and cleanup
+
+**Check the machine and path first.** Run `hcr doctor --on mini` and `hcr ls` before making changes. Replace `mini` and `/srv/api` with your own machine name and remote directory. Choose one command for the scope you need.
+
+| Command | Effect on `mini` |
+| --- | --- |
+| `hcr down --on mini -d /srv/api` | Immediately stop this project’s runs and cancel pending startup. Keep history. |
+| `hcr kill-all --on mini` | Preview HCR runs across **every project** in the remote Core session. Confirm to stop them and keep history. |
+| `hcr kill-all --on mini --clean` | One confirmation stops those runs and clears all finished history and logs, including earlier runs. Still prompts if only cleanup remains. |
+| `hcr clean-history --on mini -d /srv/api build` | Immediately clear finished results and logs for `build` in this project. |
+| `hcr clean-history --on mini -d /srv/api` | Immediately clear finished history and logs for this project. |
+| `hcr clean-history --on mini --all` | Immediately clear finished history and logs across every project on this machine. |
+
+**Remote `clean-history` never prompts**, even with `--all`. Running tasks keep their history. Project operations require `-d DIR` even for a registered project. Neither `kill-all` nor `clean-history --all` accepts a directory or task name. Remote maintenance rejects `-y` and `--yes`.
+
+For remote `kill-all`, review the machine name and active runs before typing `y` or `yes`. Press `Enter` to cancel. Plain `kill-all` skips the prompt when there’s nothing to stop. HCR checks the machine identity and active runs again before applying your confirmation. If either changed, rerun the command and review the new preview.
+
+`--on` selects one connected machine. HCR refuses to target the local Core through a remote alias. A missing or disconnected machine never triggers local shutdown or cleanup. If the connection drops mid-operation, reconnect and check the remote runs and logs before retrying.
 
 ## Controlling tasks
 
@@ -188,7 +213,7 @@ Commands that take a task name resolve it in the selected directory. `attach`, `
 | `hcr -d storefront down` | Stop active tasks and pending startup in `storefront` without confirmation. |
 | `hcr kill-all` | Preview HCR work across all local projects in this Core session. Confirm with `y` or `yes` to stop it. |
 
-`kill`, `restart` and `down` act without a shutdown confirmation. To stop just one project, use `down`, not `kill-all`. See [History and cleanup](#history-and-cleanup) for confirmation and scripting rules.
+`kill`, `restart` and `down` act without a shutdown confirmation. To stop one project, use `down` with `-d DIR`. It rejects task names and trailing `--` arguments. For another machine, see [Remote shutdown and cleanup](#remote-shutdown-and-cleanup). See [History and cleanup](#history-and-cleanup) for confirmation and scripting rules.
 
 If a local task is literally named `t7`, the task name takes precedence over the address. Use the dashboard to select the exact card. If a local task is named `mini/t7` and a remote terminal has that address, HCR rejects the ambiguous request.
 
@@ -376,7 +401,7 @@ Task’s `silent` and secret masking settings affect command announcements. They
 
 ## History and cleanup
 
-Cleanup only affects the local Core session. To clear a remote project’s history, run the command on the machine that owns it. Registering a remote project doesn’t make its history local.
+Without `--on`, the commands below affect only your local Core session. Dashboard project shortcuts stay local too. For [remote shutdown and cleanup](#remote-shutdown-and-cleanup), the confirmation rules differ.
 
 | Command | Scope and confirmation |
 | --- | --- |
@@ -390,7 +415,7 @@ Cleanup only affects the local Core session. To clear a remote project’s histo
 
 ### Confirmations in scripts
 
-At a CLI prompt, type `y` or `yes` to approve. Pressing `Enter` alone cancels. If confirmation is needed and standard input or output is redirected, or input ends before an answer, HCR returns an error. Don’t pipe an answer into the command. Pass `-y` or `--yes` explicitly **only for the action you intend**:
+For **local shutdown and cleanup** prompts, type `y` or `yes` to approve. Pressing `Enter` alone cancels. If confirmation is needed and standard input or output is redirected, or input ends before an answer, HCR returns an error. Don’t pipe an answer into the command. Pass `-y` or `--yes` explicitly **only for the action you intend**:
 
 ```sh
 hcr clean-history -d ./web --yes    # Clear one project’s finished history
@@ -398,6 +423,8 @@ hcr kill-all -y                     # Stop all local runs, keeping history
 ```
 
 `TASK_ASSUME_YES` applies to Task prompts, not HCR confirmations. The CLI flag can also start an installed Core, but it never approves installing Core or bypasses dashboard confirmations.
+
+**Remote `kill-all` reads one line from standard input**, including redirected input. An empty input stream can leave the runs untouched with a successful exit code. Check `hcr ls` to verify the result. Keep unrelated input out of the prompt.
 
 ## Shell completion
 
